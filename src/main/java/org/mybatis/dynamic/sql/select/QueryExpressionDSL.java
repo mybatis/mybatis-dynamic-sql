@@ -48,6 +48,10 @@ import org.mybatis.dynamic.sql.util.Validator;
 import org.mybatis.dynamic.sql.where.WhereApplier;
 import org.mybatis.dynamic.sql.where.WhereModel;
 
+/**
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.SelectDSL} instead
+ */
+@Deprecated(forRemoval = true)
 public class QueryExpressionDSL<R> extends AbstractQueryingDSL implements
         JoinOperations<QueryExpressionDSL<R>.JoinSpecificationFinisher>,
         WhereOperations<QueryExpressionDSL<R>.QueryExpressionWhereBuilder>,
