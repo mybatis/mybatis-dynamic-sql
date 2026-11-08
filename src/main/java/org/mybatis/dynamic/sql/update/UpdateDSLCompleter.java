@@ -85,8 +85,10 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
  * MyBatis Generator.
  *
  * @author Jeff Butler
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.UpdateDSLCompleter} instead.
  */
 @FunctionalInterface
+@Deprecated(forRemoval = true)
 public interface UpdateDSLCompleter extends
         Function<UpdateDSL<UpdateModel>, Buildable<UpdateModel>> {
 }

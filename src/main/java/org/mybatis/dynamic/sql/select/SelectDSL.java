@@ -43,7 +43,9 @@ import org.mybatis.dynamic.sql.util.Validator;
  *
  * @param <R>
  *            the type of model produced by this builder, typically SelectModel
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.SelectDSL} instead.
  */
+@Deprecated(forRemoval = true)
 public class SelectDSL<R> implements ForAndWaitOperations<SelectDSL<R>>,
         LimitAndOffsetOperations<SelectDSL<R>, R>,
         OrderByOperations<SelectDSL<R>>,
