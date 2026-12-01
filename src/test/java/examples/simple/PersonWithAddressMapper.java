@@ -40,6 +40,7 @@ import org.mybatis.dynamic.sql.SqlBuilder;
 import org.mybatis.dynamic.sql.select.CountDSL;
 import org.mybatis.dynamic.sql.select.CountDSLCompleter;
 import org.mybatis.dynamic.sql.select.QueryExpressionDSL;
+import org.mybatis.dynamic.sql.select.SelectDSL;
 import org.mybatis.dynamic.sql.select.SelectDSLCompleter;
 import org.mybatis.dynamic.sql.select.SelectModel;
 import org.mybatis.dynamic.sql.select.render.SelectStatementProvider;
@@ -79,13 +80,13 @@ public interface PersonWithAddressMapper extends CommonCountMapper {
                     address.streetAddress, address.city, address.state, address.addressType);
 
     default Optional<PersonWithAddress> selectOne(SelectDSLCompleter completer) {
-        QueryExpressionDSL<SelectModel> start = SqlBuilder.select(selectList).from(person)
+        QueryExpressionDSL<SelectModel> start = SelectDSL.select(selectList).from(person)
                 .join(address, on(person.addressId, isEqualTo(address.id))).endJoin();
         return MyBatis3Utils.selectOne(this::selectOne, start, completer);
     }
 
     default List<PersonWithAddress> select(SelectDSLCompleter completer) {
-        QueryExpressionDSL<SelectModel> start = SqlBuilder.select(selectList).from(person)
+        QueryExpressionDSL<SelectModel> start = SelectDSL.select(selectList).from(person)
                 .join(address, on(person.addressId, isEqualTo(address.id))).endJoin();
         return MyBatis3Utils.selectList(this::selectMany, start, completer);
     }
@@ -97,7 +98,7 @@ public interface PersonWithAddressMapper extends CommonCountMapper {
     }
 
     default long count(CountDSLCompleter completer) {
-        CountDSL<SelectModel> start = countFrom(person)
+        CountDSL<SelectModel> start = CountDSL.countFrom(person)
                 .join(address, on(person.addressId, isEqualTo(address.id))).endJoin();
         return MyBatis3Utils.countFrom(this::count, start, completer);
     }
