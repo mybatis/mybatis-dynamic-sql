@@ -3,6 +3,27 @@
 Version 2 of MyBatis Dynamic SQL introduced many new features. On this page we will provide examples for the more
 significant changes - changes that are more substantial than following deprecation messages.
 
+## Java DSL Completers
+
+Version 2.0 introduces Java completer interfaces in `org.mybatis.dynamic.sql.dsl`. Some `MyBatis3Utils` methods accept
+both the original and the new interfaces. If you pass an inline lambda directly to one of these methods, the compiler
+can find both overloads applicable. Import the new completer type and assign the lambda to a variable of that type
+so the compiler selects the intended overload.
+
+The following code uses the mapper and table objects from [MyBatis3 Support](mybatis3.html).
+
+```java
+import org.mybatis.dynamic.sql.dsl.SelectDSLCompleter;
+import static org.mybatis.dynamic.sql.SqlBuilder.isEqualTo;
+
+SelectDSLCompleter byId = c -> c.where(id, isEqualTo(42));
+List<PersonRecord> rows = MyBatis3Utils.selectList(mapper::selectMany, selectList, person, byId);
+```
+
+Use the corresponding `CountDSLCompleter`, `UpdateDSLCompleter`, or `DeleteDSLCompleter` for count, update, or delete
+calls. A mapper method with a completer parameter already gives an inline lambda a target type. For an unfiltered
+select, the new `SelectDSLCompleter.allRows()` returns the completer directly.
+
 ## Kotlin Join Syntax
 
 The Java DSL for joins was changed to allow much more flexible joins. Of course, not all capabilities are supported in
