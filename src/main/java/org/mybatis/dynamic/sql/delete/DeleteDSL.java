@@ -22,6 +22,10 @@ import org.jspecify.annotations.Nullable;
 import org.mybatis.dynamic.sql.SqlTable;
 import org.mybatis.dynamic.sql.dsl.AbstractDeleteDSL;
 
+/**
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.DeleteDSL} instead.
+ */
+@Deprecated(forRemoval = true)
 public class DeleteDSL<R> extends AbstractDeleteDSL<R, DeleteDSL<R>> {
 
     private final Function<DeleteModel, R> adapterFunction;

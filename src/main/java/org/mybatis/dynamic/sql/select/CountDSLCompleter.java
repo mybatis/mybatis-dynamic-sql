@@ -60,7 +60,9 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
  * </pre>
  *
  * @author Jeff Butler
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.CountDSLCompleter} instead.
  */
+@Deprecated(forRemoval = true)
 @FunctionalInterface
 public interface CountDSLCompleter extends
         Function<CountDSL<SelectModel>, Buildable<SelectModel>> {

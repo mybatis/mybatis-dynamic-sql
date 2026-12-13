@@ -61,7 +61,9 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
  * </pre>
 
  * @author Jeff Butler
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.DeleteDSLCompleter} instead.
  */
+@Deprecated(forRemoval = true)
 @FunctionalInterface
 public interface DeleteDSLCompleter extends
         Function<DeleteDSL<DeleteModel>, Buildable<DeleteModel>> {

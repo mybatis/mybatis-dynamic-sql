@@ -69,8 +69,10 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
  * </pre>
  *
  * @author Jeff Butler
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.SelectDSLCompleter} instead.
  */
 @FunctionalInterface
+@Deprecated(forRemoval = true)
 public interface SelectDSLCompleter extends
         Function<QueryExpressionDSL<SelectModel>, Buildable<SelectModel>> {
 
