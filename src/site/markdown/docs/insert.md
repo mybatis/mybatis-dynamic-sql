@@ -291,7 +291,7 @@ this:
         SimpleTableMapper mapper = session.getMapper(SimpleTableMapper.class);
         List<SimpleTableRecord> records = getRecordsToInsert(); // not shown
 
-        BatchInsert<SimpleTableRecord> batchInsert = insert(records)
+        BatchInsert<SimpleTableRecord> batchInsert = insertBatch(records)
                 .into(simpleTable)
                 .map(id).toProperty("id")
                 .map(firstName).toProperty("firstName")
