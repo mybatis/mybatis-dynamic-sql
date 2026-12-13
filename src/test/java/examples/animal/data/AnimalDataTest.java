@@ -49,13 +49,13 @@ import org.junit.jupiter.api.Test;
 import org.mybatis.dynamic.sql.BasicColumn;
 import org.mybatis.dynamic.sql.SqlTable;
 import org.mybatis.dynamic.sql.delete.render.DeleteStatementProvider;
+import org.mybatis.dynamic.sql.dsl.SelectDSLCompleter;
 import org.mybatis.dynamic.sql.exception.NonRenderingWhereClauseException;
 import org.mybatis.dynamic.sql.insert.render.BatchInsert;
 import org.mybatis.dynamic.sql.insert.render.GeneralInsertStatementProvider;
 import org.mybatis.dynamic.sql.insert.render.InsertSelectStatementProvider;
 import org.mybatis.dynamic.sql.insert.render.InsertStatementProvider;
 import org.mybatis.dynamic.sql.render.RenderingStrategies;
-import org.mybatis.dynamic.sql.select.SelectDSLCompleter;
 import org.mybatis.dynamic.sql.select.SelectModel;
 import org.mybatis.dynamic.sql.select.render.SelectStatementProvider;
 import org.mybatis.dynamic.sql.update.render.UpdateStatementProvider;
@@ -2259,7 +2259,7 @@ class AnimalDataTest {
             AnimalData row = MyBatis3Utils.selectOne(mapper::selectOne,
                     BasicColumn.columnList(id, animalName, bodyWeight, brainWeight),
                     animalData,
-                    (SelectDSLCompleter)  c -> c.where(id, isEqualTo(1))
+                    (SelectDSLCompleter) c -> c.where(id, isEqualTo(1))
             );
 
             assertThat(row.bodyWeight()).isEqualTo(-2.86);
