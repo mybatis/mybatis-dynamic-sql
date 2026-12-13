@@ -49,7 +49,7 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
  * This is a mapper that shows coding a join
  */
 @Mapper
-public interface PersonWithAddressMapperV2 extends CommonCountMapper {
+public interface PersonWithAddressMapper extends CommonCountMapper {
 
     @SelectProvider(type=SqlProviderAdapter.class, method="select")
     @Results(id="PersonWithAddressResult", value= {
