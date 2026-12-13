@@ -26,7 +26,6 @@ import static examples.simple.PersonDynamicSqlSupport.occupation;
 import static examples.simple.PersonDynamicSqlSupport.person;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.assertj.core.api.Assertions.entry;
 import static org.mybatis.dynamic.sql.SqlBuilder.*;
 
 import java.io.InputStream;
@@ -36,6 +35,7 @@ import java.sql.DriverManager;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.apache.ibatis.datasource.unpooled.UnpooledDataSource;
@@ -48,17 +48,26 @@ import org.apache.ibatis.session.SqlSessionFactoryBuilder;
 import org.apache.ibatis.transaction.jdbc.JdbcTransactionFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mybatis.dynamic.sql.AndOrCriteriaGroup;
+import org.mybatis.dynamic.sql.ColumnAndConditionCriterion;
+import org.mybatis.dynamic.sql.NullCriterion;
 import org.mybatis.dynamic.sql.SortSpecification;
-import org.mybatis.dynamic.sql.delete.DeleteDSLCompleter;
+import org.mybatis.dynamic.sql.SqlCriterion;
 import org.mybatis.dynamic.sql.delete.render.DeleteStatementProvider;
+import org.mybatis.dynamic.sql.dsl.CountDSL;
+import org.mybatis.dynamic.sql.dsl.CountDSLCompleter;
+import org.mybatis.dynamic.sql.dsl.DeleteDSL;
+import org.mybatis.dynamic.sql.dsl.DeleteDSLCompleter;
+import org.mybatis.dynamic.sql.dsl.SelectDSL;
+import org.mybatis.dynamic.sql.dsl.SelectDSLCompleter;
+import org.mybatis.dynamic.sql.dsl.UpdateDSL;
 import org.mybatis.dynamic.sql.exception.NonRenderingWhereClauseException;
-import org.mybatis.dynamic.sql.insert.render.GeneralInsertStatementProvider;
 import org.mybatis.dynamic.sql.insert.render.InsertStatementProvider;
 import org.mybatis.dynamic.sql.render.RenderingStrategies;
-import org.mybatis.dynamic.sql.select.CountDSLCompleter;
-import org.mybatis.dynamic.sql.select.SelectDSLCompleter;
+import org.mybatis.dynamic.sql.select.HavingApplier;
 import org.mybatis.dynamic.sql.select.render.SelectStatementProvider;
-import org.mybatis.dynamic.sql.update.render.UpdateStatementProvider;
+import org.mybatis.dynamic.sql.util.mybatis3.CommonSelectMapper;
+import org.mybatis.dynamic.sql.where.WhereApplier;
 
 class PersonMapperTest {
 
@@ -85,7 +94,7 @@ class PersonMapperTest {
         Configuration config = new Configuration(environment);
         config.addMapper(PersonMapper.class);
         config.addMapper(PersonWithAddressMapper.class);
-        config.addMapper(AddressMapper.class);
+        config.addMapper(CommonSelectMapper.class);
         sqlSessionFactory = new SqlSessionFactoryBuilder().build(config);
     }
 
@@ -96,7 +105,7 @@ class PersonMapperTest {
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(id, isEqualTo(1))
-                    .or(occupation, isNull()));
+                            .or(occupation, isNull()));
 
             assertThat(rows).hasSize(3);
         }
@@ -109,7 +118,7 @@ class PersonMapperTest {
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(employed, isTrue())
-                    .orderBy(id));
+                            .orderBy(id));
 
             assertThat(rows).hasSize(4);
             assertThat(rows.get(0).id()).isEqualTo(1);
@@ -144,7 +153,7 @@ class PersonMapperTest {
     }
 
     @Test
-    void testSelectWithTypeConversionAndFilterAndNull() throws NumberFormatException {
+    void testSelectWithTypeConversionAndFilterAndNull() throws NumberFormatException{
         try (SqlSession session = sqlSessionFactory.openSession()) {
             PersonMapper mapper = session.getMapper(PersonMapper.class);
 
@@ -162,8 +171,8 @@ class PersonMapperTest {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             PersonMapper mapper = session.getMapper(PersonMapper.class);
 
-            SelectStatementProvider selectStatement = select(id.as("A_ID"), firstName, lastName, birthDate, employed,
-                        occupation, addressId)
+            SelectStatementProvider selectStatement = SelectDSL.select(id.as("A_ID"), firstName, lastName, birthDate, employed,
+                            occupation, addressId)
                     .from(person)
                     .where(id, isEqualTo(1))
                     .or(occupation, isNull())
@@ -209,7 +218,7 @@ class PersonMapperTest {
 
             List<PersonRecord> rows = mapper.selectDistinct(c ->
                     c.where(id, isGreaterThan(1))
-                    .or(occupation, isNull()));
+                            .or(occupation, isNull()));
 
             assertThat(rows).hasSize(5);
         }
@@ -222,7 +231,7 @@ class PersonMapperTest {
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(employed, isEqualTo(false))
-                    .orderBy(id));
+                            .orderBy(id));
 
             assertThat(rows).hasSize(2);
             assertThat(rows.get(0).id()).isEqualTo(3);
@@ -300,7 +309,7 @@ class PersonMapperTest {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             PersonMapper mapper = session.getMapper(PersonMapper.class);
 
-            DeleteStatementProvider deleteStatement = deleteFrom(person)
+            DeleteStatementProvider deleteStatement = DeleteDSL.deleteFrom(person)
                     .where(occupation, isNull())
                     .build()
                     .render(RenderingStrategies.MYBATIS3);
@@ -367,13 +376,13 @@ class PersonMapperTest {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             PersonMapper mapper = session.getMapper(PersonMapper.class);
             int rows = mapper.generalInsert(c ->
-                c.set(id).toValue(100)
-                .set(firstName).toValue("Joe")
-                .set(lastName).toValue(new LastName("Jones"))
-                .set(birthDate).toValue(new Date())
-                .set(employed).toValue(true)
-                .set(occupation).toValue("Developer")
-                .set(addressId).toValue(1)
+                    c.set(id).toValue(100)
+                            .set(firstName).toValue("Joe")
+                            .set(lastName).toValue(new LastName("Jones"))
+                            .set(birthDate).toValue(new Date())
+                            .set(employed).toValue(true)
+                            .set(occupation).toValue("Developer")
+                            .set(addressId).toValue(1)
             );
 
             assertThat(rows).isEqualTo(1);
@@ -436,6 +445,39 @@ class PersonMapperTest {
     }
 
     @Test
+    void testUpdateByPrimaryKeyDelayedWhere() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
+
+            int rows = mapper.insert(row);
+            assertThat(rows).isEqualTo(1);
+
+            row = row.withOccupation("Programmer");
+
+            var start = UpdateDSL.update(person)
+                    .set(firstName).equalToOrNull(row::firstName)
+                    .set(lastName).equalToOrNull(row::lastName)
+                    .set(birthDate).equalToOrNull(row::birthDate)
+                    .set(employed).equalToOrNull(row::employed)
+                    .set(occupation).equalToOrNull(row::occupation)
+                    .set(addressId).equalToOrNull(row::addressId)
+                    .where();
+
+            var statement = start.and(id, isEqualToWhenPresent(row::id))
+                    .build().render(RenderingStrategies.MYBATIS3);
+
+
+            rows = mapper.update(statement);
+            assertThat(rows).isEqualTo(1);
+
+            Optional<PersonRecord> newRecord = mapper.selectByPrimaryKey(100);
+            assertThat(newRecord).hasValueSatisfying(r ->
+                    assertThat(r.occupation()).isEqualTo("Programmer"));
+        }
+    }
+
+    @Test
     void testUpdateByPrimaryKeySelective() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             PersonMapper mapper = session.getMapper(PersonMapper.class);
@@ -468,9 +510,9 @@ class PersonMapperTest {
             PersonRecord updateRow = row.withOccupation("Programmer");
 
             rows = mapper.update(c ->
-                PersonMapper.updateAllColumns(updateRow, c)
-                .where(id, isEqualTo(100))
-                .and(firstName, isEqualTo("Joe")));
+                    PersonMapper.updateAllColumns(updateRow, c)
+                            .where(id, isEqualTo(100))
+                            .and(firstName, isEqualTo("Joe")));
 
             assertThat(rows).isEqualTo(1);
 
@@ -490,8 +532,8 @@ class PersonMapperTest {
             assertThat(rows).isEqualTo(1);
 
             rows = mapper.update(c ->
-                c.set(occupation).equalTo("Programmer")
-                .where(id, isEqualTo(100)));
+                    c.set(occupation).equalTo("Programmer")
+                            .where(id, isEqualTo(100)));
 
             assertThat(rows).isEqualTo(1);
 
@@ -512,7 +554,7 @@ class PersonMapperTest {
 
             PersonRecord updateRecord = new PersonRecord(null, null, null, null, null, "Programmer", null);
             rows = mapper.update(c ->
-                PersonMapper.updateSelectiveColumns(updateRecord, c));
+                    PersonMapper.updateSelectiveColumns(updateRecord, c));
 
             assertThat(rows).isEqualTo(7);
 
@@ -533,8 +575,8 @@ class PersonMapperTest {
 
             PersonRecord updateRecord = new PersonRecord(null, null, null, null, null, "Programmer", null);
             rows = mapper.update(c ->
-                PersonMapper.updateSelectiveColumns(updateRecord, c)
-                .where(id, isEqualTo(100)));
+                    PersonMapper.updateSelectiveColumns(updateRecord, c)
+                            .where(id, isEqualTo(100)));
 
             assertThat(rows).isEqualTo(1);
 
@@ -550,6 +592,31 @@ class PersonMapperTest {
             PersonMapper mapper = session.getMapper(PersonMapper.class);
             long rows = mapper.count(c ->
                     c.where(occupation, isNull()));
+
+            assertThat(rows).isEqualTo(2L);
+        }
+    }
+
+    @Test
+    void testCountWithDelayedWhere() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            var start = CountDSL.countFrom(person).where();
+            var statement = start.and(occupation, isNull()).build().render(RenderingStrategies.MYBATIS3);
+            long rows = mapper.count(statement);
+
+            assertThat(rows).isEqualTo(2L);
+        }
+    }
+
+    @Test
+    void testCountWithAlias() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            var statement = CountDSL.countFrom(person, "p")
+                    .where(occupation, isNull())
+                    .build().render(RenderingStrategies.MYBATIS3);
+            long rows = mapper.count(statement);
 
             assertThat(rows).isEqualTo(2L);
         }
@@ -592,7 +659,7 @@ class PersonMapperTest {
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(lastName, isLike(new LastName("Fl%")))
-                    .orderBy(id));
+                            .orderBy(id));
 
             assertThat(rows).hasSize(3);
             assertThat(rows.get(0).firstName()).isEqualTo("Fred");
@@ -606,7 +673,7 @@ class PersonMapperTest {
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(lastName, isNotLike(new LastName("Fl%")))
-                    .orderBy(id));
+                            .orderBy(id));
 
             assertThat(rows).hasSize(3);
             assertThat(rows.get(0).firstName()).isEqualTo("Barney");
@@ -712,18 +779,18 @@ class PersonMapperTest {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
 
-            SelectStatementProvider selectStatement = countFrom(person)
+            SelectStatementProvider selectStatement = CountDSL.countFrom(person)
                     .join(address).on(person.id, isEqualTo(address.id))
                     .where(person.id, isEqualTo(55), or(person.id, isEqualTo(1)))
                     .build()
                     .render(RenderingStrategies.MYBATIS3);
 
             String expected = """
-                select count(*)
-                from Person
-                join Address on Person.id = Address.address_id
-                where Person.id = #{parameters.p1,jdbcType=INTEGER} or Person.id = #{parameters.p2,jdbcType=INTEGER}
-                """;
+                    select count(*)
+                    from Person
+                    join Address on Person.id = Address.address_id
+                    where Person.id = #{parameters.p1,jdbcType=INTEGER} or Person.id = #{parameters.p2,jdbcType=INTEGER}
+                    """;
             assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
 
             long count = mapper.count(selectStatement);
@@ -736,17 +803,17 @@ class PersonMapperTest {
         try (SqlSession session = sqlSessionFactory.openSession()) {
             PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
 
-            SelectStatementProvider selectStatement = countFrom(person, "p")
+            SelectStatementProvider selectStatement = CountDSL.countFrom(person, "p")
                     .join(address, "a").on(person.id, isEqualTo(address.id))
                     .configureStatement(c -> c.setNonRenderingWhereClauseAllowed(true))
                     .build()
                     .render(RenderingStrategies.MYBATIS3);
 
             String expected = """
-                select count(*)
-                from Person p
-                join Address a on p.id = a.address_id
-                """;
+                    select count(*)
+                    from Person p
+                    join Address a on p.id = a.address_id
+                    """;
             assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
 
             long count = mapper.count(selectStatement);
@@ -755,8 +822,808 @@ class PersonMapperTest {
     }
 
     @Test
+    void testJoinCountWhereApplier() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+
+            WhereApplier whereApplier = where(person.id, isLessThan(4)).toWhereApplier();
+
+            SelectStatementProvider selectStatement = CountDSL.countFrom(person, "p")
+                    .join(address, "a").on(person.id, isEqualTo(address.id))
+                    .applyWhere(whereApplier)
+                    .configureStatement(c -> c.setNonRenderingWhereClauseAllowed(true))
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select count(*)
+                    from Person p
+                    join Address a on p.id = a.address_id
+                    where p.id < #{parameters.p1,jdbcType=INTEGER}
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            long count = mapper.count(selectStatement);
+            assertThat(count).isEqualTo(2);
+        }
+    }
+
+    @Test
+    void testJoinCountDelayedWhere() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+
+            var start = CountDSL.countFrom(person, "p")
+                    .join(address, "a").on(person.id, isEqualTo(address.id))
+                    .where();
+
+            var selectStatement = start
+                    .or(person.id, isLessThan(4))
+                    .configureStatement(c -> c.setNonRenderingWhereClauseAllowed(true))
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select count(*)
+                    from Person p
+                    join Address a on p.id = a.address_id
+                    where p.id < #{parameters.p1,jdbcType=INTEGER}
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            long count = mapper.count(selectStatement);
+            assertThat(count).isEqualTo(2);
+        }
+    }
+
+    @Test
+    void testHaving() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                    .from(person)
+                    .groupBy(lastName)
+                    .having(count(), isGreaterThan(1L))
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select last_name, count(*)
+                    from Person
+                    group by last_name
+                    having count(*) > #{parameters.p1}
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            List<Map<String, Object>> rows = mapper.selectManyMappedRows(selectStatement);
+            assertThat(rows).hasSize(2);
+        }
+    }
+
+    @Test
+    void testHavingOrderBy() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .and(count(), isLessThan(3L))
+                .orderBy(lastName)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                and count(*) < #{parameters.p2}
+                order by last_name
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testHavingUnion() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .union()
+                .select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isLessThan(5L))
+                .orderBy(lastName)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                union
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) < #{parameters.p2}
+                order by last_name
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testHavingUnionAll() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .unionAll()
+                .select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isLessThan(5L))
+                .orderBy(lastName)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                union all
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) < #{parameters.p2}
+                order by last_name
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testHavingLimit() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .and(count(), isLessThan(3L))
+                .limit(10)
+                .orderBy(lastName)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                and count(*) < #{parameters.p2}
+                order by last_name
+                limit #{parameters.p3}
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testHavingOffset() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .and(count(), isLessThan(3L))
+                .offset(10)
+                .orderBy(lastName)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                and count(*) < #{parameters.p2}
+                order by last_name
+                offset #{parameters.p3} rows
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testHavingFetchFirst() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .and(count(), isLessThan(3L))
+                .fetchFirst(10).rowsOnly()
+                .orderBy(lastName)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                and count(*) < #{parameters.p2}
+                order by last_name
+                fetch first #{parameters.p3} rows only
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testHavingNoWait() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .and(count(), isLessThan(3L))
+                .nowait()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                and count(*) < #{parameters.p2}
+                nowait
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testHavingForUpdate() {
+        SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                .from(person)
+                .groupBy(lastName)
+                .having(count(), isGreaterThan(1L))
+                .and(count(), isLessThan(3L))
+                .forUpdate()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select last_name, count(*)
+                from Person
+                group by last_name
+                having count(*) > #{parameters.p1}
+                and count(*) < #{parameters.p2}
+                for update
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testComplexHaving() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            SelectStatementProvider selectStatement = SelectDSL.select(id, lastName, count())
+                    .from(person)
+                    .groupBy(id, lastName)
+                    .having(
+                            not(id, isGreaterThan(25)),
+                            and(count(), isGreaterThanOrEqualTo(0L))
+                    )
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select id, last_name, count(*)
+                    from Person
+                    group by id, last_name
+                    having not id > #{parameters.p1,jdbcType=INTEGER} and count(*) >= #{parameters.p2}
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            List<Map<String, Object>> rows = mapper.selectManyMappedRows(selectStatement);
+            assertThat(rows).hasSize(6);
+        }
+    }
+
+    @Test
+    void testHavingApplier() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+
+            HavingApplier havingApplier = having(count(), isGreaterThan(1L)).toHavingApplier();
+
+            HavingApplier composedHaving = havingApplier
+                    .andThen(c -> c.and(lastName, isEqualTo(new LastName("Flintstone"))));
+
+            SelectStatementProvider selectStatement = SelectDSL.select(lastName, count())
+                    .from(person)
+                    .groupBy(lastName)
+                    .applyHaving(composedHaving)
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select last_name, count(*)
+                    from Person
+                    group by last_name
+                    having count(*) > #{parameters.p1}
+                    and last_name = #{parameters.p2,jdbcType=VARCHAR,typeHandler=examples.simple.LastNameTypeHandler}
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            List<Map<String, Object>> rows = mapper.selectManyMappedRows(selectStatement);
+            assertThat(rows).hasSize(1);
+        }
+    }
+
+    @Test
+    void testWherePaging1() {
+        SelectStatementProvider selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .where(id, isGreaterThan(25))
+                .limit(10)
+                .offset(10)
+                .nowait()
+                .forUpdate()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                limit #{parameters.p2}
+                offset #{parameters.p3}
+                for update
+                nowait
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWherePaging2() {
+        SelectStatementProvider selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .where(id, isGreaterThan(25))
+                .fetchFirst(10)
+                .rowsOnly()
+                .nowait()
+                .forUpdate()
+                .configureStatement(c -> c.setNonRenderingWhereClauseAllowed(true))
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                fetch first #{parameters.p2} rows only
+                for update
+                nowait
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWherePaging3() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            SelectStatementProvider selectStatement = SelectDSL.select(id, lastName)
+                    .from(person)
+                    .where(id, isGreaterThan(25))
+                    .configureStatement(c -> c.setNonRenderingWhereClauseAllowed(true))
+                    .offset(10)
+                    .fetchFirst(10)
+                    .rowsOnly()
+                    .forUpdate()
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select id, last_name
+                    from Person
+                    where id > #{parameters.p1,jdbcType=INTEGER}
+                    offset #{parameters.p2} rows
+                    fetch first #{parameters.p3} rows only
+                    for update
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            List<Map<String, Object>> rows = mapper.selectManyMappedRows(selectStatement);
+            assertThat(rows).isEmpty();
+        }
+    }
+
+    @Test
+    void testWhereUnion() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            SelectStatementProvider selectStatement = SelectDSL.select(id, lastName)
+                    .from(person)
+                    .where(id, isGreaterThan(25))
+                    .union()
+                    .select(id, lastName)
+                    .from(person)
+                    .where(id, isLessThan(10))
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select id, last_name
+                    from Person
+                    where id > #{parameters.p1,jdbcType=INTEGER}
+                    union
+                    select id, last_name
+                    from Person
+                    where id < #{parameters.p2,jdbcType=INTEGER}
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            List<Map<String, Object>> rows = mapper.selectManyMappedRows(selectStatement);
+            assertThat(rows).hasSize(6);
+        }
+    }
+
+    @Test
+    void testWhereUnionAll() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            SelectStatementProvider selectStatement = SelectDSL.select(id, lastName)
+                    .from(person)
+                    .where(id, isGreaterThan(25))
+                    .unionAll()
+                    .selectDistinct(id, lastName)
+                    .from(person)
+                    .where(id, isLessThan(10))
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select id, last_name
+                    from Person
+                    where id > #{parameters.p1,jdbcType=INTEGER}
+                    union all
+                    select distinct id, last_name
+                    from Person
+                    where id < #{parameters.p2,jdbcType=INTEGER}
+                    """;
+            assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+
+            List<Map<String, Object>> rows = mapper.selectManyMappedRows(selectStatement);
+            assertThat(rows).hasSize(6);
+        }
+    }
+
+    @Test
+    void testWhereApplier() {
+        var whereApplier = where(id, isGreaterThan(25)).toWhereApplier();
+        var composedWhere = whereApplier.andThen(c -> c.and(lastName, isEqualTo(new LastName("Flintstone"))));
+
+        var selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .applyWhere(composedWhere)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                and last_name = #{parameters.p2,jdbcType=VARCHAR,typeHandler=examples.simple.LastNameTypeHandler}
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWhereGroupBy() {
+        var selectStatement = SelectDSL.select(id, lastName, count())
+                .from(person)
+                .where(id, isGreaterThan(25))
+                .groupBy(id, lastName)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name, count(*)
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                group by id, last_name
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWhereNoWait() {
+        var selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .where(id, isGreaterThan(25))
+                .nowait()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                nowait
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWhereLimitNoWait() {
+        var selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .where(id, isGreaterThan(25))
+                .limit(10)
+                .nowait()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                limit #{parameters.p2}
+                nowait
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWhereOffsetNoWait() {
+        var selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .where(id, isGreaterThan(25))
+                .offset(10)
+                .nowait()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                offset #{parameters.p2} rows
+                nowait
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWhereNoForUpdate() {
+        var selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .where(id, isGreaterThan(25))
+                .forUpdate()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                for update
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testWhereMultipleCriteria() {
+        SqlCriterion initialCriterion = new NullCriterion();
+        List<AndOrCriteriaGroup> groups = List.of(
+                new AndOrCriteriaGroup.Builder()
+                        .withConnector("and")
+                        .withInitialCriterion(new ColumnAndConditionCriterion.Builder<Integer>()
+                                .withColumn(id)
+                                .withCondition(isGreaterThan(25))
+                                .build()
+                        ).build()
+        );
+
+        var selectStatement = SelectDSL.select(id, lastName)
+                .from(person)
+                .where(initialCriterion, groups)
+                .forUpdate()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select id, last_name
+                from Person
+                where id > #{parameters.p1,jdbcType=INTEGER}
+                for update
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinConfigure() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .configureStatement(c -> c.setNonRenderingWhereClauseAllowed(true))
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinWhere() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .where(person.id, isGreaterThan(25))
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                where p.id > #{parameters.p1,jdbcType=INTEGER}
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinDelayedWhere() {
+        var start = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .where();
+
+        var selectStatement = start
+                .and(person.id, isGreaterThan(25))
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                where p.id > #{parameters.p1,jdbcType=INTEGER}
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinWhereApplier() {
+        var whereApplier = where(person.id, isGreaterThan(25)).toWhereApplier();
+
+        var selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .applyWhere(whereApplier)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                where p.id > #{parameters.p1,jdbcType=INTEGER}
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinGroupBy() {
+        var selectStatement = SelectDSL.select(address.city, count())
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .groupBy(address.city)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select a.city, count(*)
+                from Person p
+                join Address a on p.id = a.address_id
+                group by a.city
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinOrderBy() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .orderBy(person.id, address.city)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                order by id, city
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinLimit() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .limit(10)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                limit #{parameters.p1}
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinOffset() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .offset(10)
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                offset #{parameters.p1} rows
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinFetchFirst() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .fetchFirst(10).rowsOnly()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                fetch first #{parameters.p1} rows only
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
+    void testSelectJoinNoWait() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .nowait()
+                .build()
+                .render(RenderingStrategies.MYBATIS3);
+
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                nowait
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
+    }
+
+    @Test
     void testSelectJoinForUpdate() {
-        SelectStatementProvider selectStatement = select(person.id, address.city)
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
                 .from(person, "p")
                 .join(address, "a").on(person.id, isEqualTo(address.id))
                 .forUpdate()
@@ -773,255 +1640,50 @@ class PersonMapperTest {
     }
 
     @Test
-    void testWithEnumOrdinalTypeHandler() {
-        try (SqlSession session = sqlSessionFactory.openSession()) {
-            AddressMapper mapper = session.getMapper(AddressMapper.class);
-
-            GeneralInsertStatementProvider insertStatement = insertInto(address)
-                    .set(address.id).toValue(4)
-                    .set(address.streetAddress).toValue("987 Elm Street")
-                    .set(address.city).toValue("Mayberry")
-                    .set(address.state).toValue("NC")
-                    .set(address.addressType).toValue(AddressRecord.AddressType.HOME)
-                    .build()
-                    .render(RenderingStrategies.MYBATIS3);
-
-            int rows = mapper.generalInsert(insertStatement);
-            assertThat(rows).isEqualTo(1);
-
-            SelectStatementProvider selectStatement = select(address.addressType)
-                    .from(address)
-                    .where(address.id, isEqualTo(4))
-                    .build()
-                    .render(RenderingStrategies.MYBATIS3);
-
-            Optional<Integer> type = mapper.selectOptionalInteger(selectStatement);
-            assertThat(type).hasValueSatisfying(i -> assertThat(i).isZero());
-        }
-    }
-
-    @Test
-    void testMultiSelectWithUnion() {
-        try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
-
-            SelectStatementProvider selectStatement = multiSelect(
-                    select(id.as("A_ID"), firstName, lastName, birthDate, employed, occupation, addressId)
-                            .from(person)
-                            .where(id, isLessThanOrEqualTo(2))
-                            .orderBy(id)
-                            .limit(1)
-            ).union(
-                    select(id.as("A_ID"), firstName, lastName, birthDate, employed, occupation, addressId)
-                            .from(person)
-                            .where(id, isGreaterThanOrEqualTo(4))
-                            .orderBy(id.descending())
-                            .limit(1)
-            )
-            .orderBy(sortColumn("A_ID"))
-            .limit(3)
-            .build()
-            .render(RenderingStrategies.MYBATIS3);
-
-            String expected =
-                    "(select id as A_ID, first_name, last_name, birth_date, employed, occupation, address_id " +
-                    "from Person " +
-                    "where id <= #{parameters.p1,jdbcType=INTEGER} " +
-                    "order by id limit #{parameters.p2}) " +
-                    "union " +
-                    "(select id as A_ID, first_name, last_name, birth_date, employed, occupation, address_id " +
-                    "from Person " +
-                    "where id >= #{parameters.p3,jdbcType=INTEGER} " +
-                    "order by id DESC limit #{parameters.p4}) " +
-                    "order by A_ID " +
-                    "limit #{parameters.p5}";
-
-            assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
-
-            List<PersonRecord> records = mapper.selectMany(selectStatement);
-
-            assertThat(records).hasSize(2);
-            assertThat(records.get(0).id()).isEqualTo(1);
-            assertThat(records.get(1).id()).isEqualTo(6);
-        }
-    }
-
-    @Test
-    void testMultiSelectWithUnionAll() {
-        try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
-
-            SelectStatementProvider selectStatement = multiSelect(
-                    select(id.as("A_ID"), firstName, lastName, birthDate, employed, occupation, addressId)
-                            .from(person)
-                            .where(id, isLessThanOrEqualTo(2))
-                            .orderBy(id)
-                            .limit(1)
-            ).unionAll(
-                    select(id.as("A_ID"), firstName, lastName, birthDate, employed, occupation, addressId)
-                            .from(person)
-                            .where(id, isGreaterThanOrEqualTo(4))
-                            .orderBy(id.descending())
-                            .limit(1)
-                    ).orderBy(sortColumn("A_ID"))
-                    .fetchFirst(2).rowsOnly()
-                    .build()
-                    .render(RenderingStrategies.MYBATIS3);
-
-            String expected =
-                    "(select id as A_ID, first_name, last_name, birth_date, employed, occupation, address_id " +
-                            "from Person " +
-                            "where id <= #{parameters.p1,jdbcType=INTEGER} " +
-                            "order by id limit #{parameters.p2}) " +
-                            "union all " +
-                            "(select id as A_ID, first_name, last_name, birth_date, employed, occupation, address_id " +
-                            "from Person " +
-                            "where id >= #{parameters.p3,jdbcType=INTEGER} " +
-                            "order by id DESC limit #{parameters.p4}) " +
-                            "order by A_ID " +
-                            "fetch first #{parameters.p5} rows only";
-
-            assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
-
-            List<PersonRecord> records = mapper.selectMany(selectStatement);
-
-            assertThat(records).hasSize(2);
-            assertThat(records.get(0).id()).isEqualTo(1);
-            assertThat(records.get(1).id()).isEqualTo(6);
-        }
-    }
-
-    @Test
-    void testMultiSelectPagingVariation1() {
-        SelectStatementProvider selectStatement = multiSelect(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isLessThanOrEqualTo(2))
-        ).unionAll(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isGreaterThanOrEqualTo(4))
-                )
-                .orderBy(id)
-                .limit(3).offset(2)
+    void testSelectJoinUnion() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .union()
+                .select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
                 .build()
                 .render(RenderingStrategies.MYBATIS3);
 
-        String expected =
-                "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id <= #{parameters.p1,jdbcType=INTEGER}) " +
-                        "union all " +
-                        "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id >= #{parameters.p2,jdbcType=INTEGER}) " +
-                        "order by id " +
-                        "limit #{parameters.p3} offset #{parameters.p4}";
-
-        assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                union
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
     }
 
     @Test
-    void testMultiSelectPagingVariation2() {
-        SelectStatementProvider selectStatement = multiSelect(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isLessThanOrEqualTo(2))
-        ).unionAll(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isGreaterThanOrEqualTo(4))
-                )
-                .orderBy(id)
-                .offset(2)
+    void testSelectJoinUnionAll() {
+        SelectStatementProvider selectStatement = SelectDSL.select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
+                .unionAll()
+                .select(person.id, address.city)
+                .from(person, "p")
+                .join(address, "a").on(person.id, isEqualTo(address.id))
                 .build()
                 .render(RenderingStrategies.MYBATIS3);
 
-        String expected =
-                "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id <= #{parameters.p1,jdbcType=INTEGER}) " +
-                        "union all " +
-                        "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id >= #{parameters.p2,jdbcType=INTEGER}) " +
-                        "order by id " +
-                        "offset #{parameters.p3} rows";
-
-        assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
-    }
-
-    @Test
-    void testMultiSelectPagingVariation3() {
-        SelectStatementProvider selectStatement = multiSelect(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isLessThanOrEqualTo(2))
-        ).unionAll(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isGreaterThanOrEqualTo(4))
-                )
-                .orderBy(id)
-                .offset(2).fetchFirst(3).rowsOnly()
-                .build()
-                .render(RenderingStrategies.MYBATIS3);
-
-        String expected =
-                "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id <= #{parameters.p1,jdbcType=INTEGER}) " +
-                        "union all " +
-                        "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id >= #{parameters.p2,jdbcType=INTEGER}) " +
-                        "order by id " +
-                        "offset #{parameters.p3} rows fetch first #{parameters.p4} rows only";
-
-        assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
-    }
-
-    @Test
-    void testMultiSelectPagingVariation() {
-        SelectStatementProvider selectStatement = multiSelect(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isLessThanOrEqualTo(2))
-        ).unionAll(
-                select(id, firstName, lastName, birthDate, employed, occupation, addressId)
-                        .from(person)
-                        .where(id, isGreaterThanOrEqualTo(4))
-                )
-                .orderBy(id)
-                .build()
-                .render(RenderingStrategies.MYBATIS3);
-
-        String expected =
-                "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id <= #{parameters.p1,jdbcType=INTEGER}) " +
-                        "union all " +
-                        "(select id, first_name, last_name, birth_date, employed, occupation, address_id " +
-                        "from Person " +
-                        "where id >= #{parameters.p2,jdbcType=INTEGER}) " +
-                        "order by id";
-
-        assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
-    }
-
-    @Test
-    void gh737() {
-        UpdateStatementProvider updateStatement = update(person)
-                .set(addressId).equalTo(add(addressId, value(4)))
-                .where(id, isEqualTo(5))
-                .build()
-                .render(RenderingStrategies.MYBATIS3);
-
-        String expected = "update Person " +
-                "set address_id = (address_id + #{parameters.p1}) " +
-                "where id = #{parameters.p2,jdbcType=INTEGER}";
-
-        assertThat(updateStatement.getUpdateStatement()).isEqualTo(expected);
-        assertThat(updateStatement.getParameters()).containsOnly(entry("p1", 4), entry("p2", 5));
+        String expected = """
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                union all
+                select p.id, a.city
+                from Person p
+                join Address a on p.id = a.address_id
+                """;
+        assertThat(selectStatement.getSelectStatement()).isEqualToNormalizingWhitespace(expected);
     }
 }

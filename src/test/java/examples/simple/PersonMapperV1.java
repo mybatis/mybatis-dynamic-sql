@@ -15,14 +15,7 @@
  */
 package examples.simple;
 
-import static examples.simple.PersonDynamicSqlSupport.addressId;
-import static examples.simple.PersonDynamicSqlSupport.birthDate;
-import static examples.simple.PersonDynamicSqlSupport.employed;
-import static examples.simple.PersonDynamicSqlSupport.firstName;
-import static examples.simple.PersonDynamicSqlSupport.id;
-import static examples.simple.PersonDynamicSqlSupport.lastName;
-import static examples.simple.PersonDynamicSqlSupport.occupation;
-import static examples.simple.PersonDynamicSqlSupport.person;
+import static examples.simple.PersonDynamicSqlSupport.*;
 import static org.mybatis.dynamic.sql.SqlBuilder.isEqualTo;
 import static org.mybatis.dynamic.sql.SqlBuilder.isEqualToWhenPresent;
 
@@ -38,13 +31,14 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.type.JdbcType;
 import org.mybatis.dynamic.sql.BasicColumn;
-import org.mybatis.dynamic.sql.dsl.CountDSLCompleter;
-import org.mybatis.dynamic.sql.dsl.DeleteDSLCompleter;
-import org.mybatis.dynamic.sql.dsl.SelectDSLCompleter;
-import org.mybatis.dynamic.sql.dsl.UpdateDSL;
-import org.mybatis.dynamic.sql.dsl.UpdateDSLCompleter;
+import org.mybatis.dynamic.sql.delete.DeleteDSLCompleter;
 import org.mybatis.dynamic.sql.insert.GeneralInsertDSL;
+import org.mybatis.dynamic.sql.select.CountDSLCompleter;
+import org.mybatis.dynamic.sql.select.SelectDSLCompleter;
 import org.mybatis.dynamic.sql.select.render.SelectStatementProvider;
+import org.mybatis.dynamic.sql.update.UpdateDSL;
+import org.mybatis.dynamic.sql.update.UpdateDSLCompleter;
+import org.mybatis.dynamic.sql.update.UpdateModel;
 import org.mybatis.dynamic.sql.util.SqlProviderAdapter;
 import org.mybatis.dynamic.sql.util.mybatis3.CommonCountMapper;
 import org.mybatis.dynamic.sql.util.mybatis3.CommonDeleteMapper;
@@ -59,7 +53,7 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
  *
  */
 @Mapper
-public interface PersonMapperV2 extends CommonCountMapper, CommonDeleteMapper, CommonInsertMapper<PersonRecord>, CommonUpdateMapper {
+public interface PersonMapperV1 extends CommonCountMapper, CommonDeleteMapper, CommonInsertMapper<PersonRecord>, CommonUpdateMapper {
 
     @SelectProvider(type=SqlProviderAdapter.class, method="select")
     @Arg(column="A_ID", jdbcType=JdbcType.INTEGER, id=true, javaType = Integer.class)
@@ -172,7 +166,8 @@ public interface PersonMapperV2 extends CommonCountMapper, CommonDeleteMapper, C
         return MyBatis3Utils.update(this::update, person, completer);
     }
 
-    static UpdateDSL updateAllColumns(PersonRecord row, UpdateDSL dsl) {
+    static UpdateDSL<UpdateModel> updateAllColumns(PersonRecord row,
+            UpdateDSL<UpdateModel> dsl) {
         return dsl.set(id).equalToOrNull(row::id)
                 .set(firstName).equalToOrNull(row::firstName)
                 .set(lastName).equalToOrNull(row::lastName)
@@ -182,7 +177,8 @@ public interface PersonMapperV2 extends CommonCountMapper, CommonDeleteMapper, C
                 .set(addressId).equalToOrNull(row::addressId);
     }
 
-    static UpdateDSL updateSelectiveColumns(PersonRecord row, UpdateDSL dsl) {
+    static UpdateDSL<UpdateModel> updateSelectiveColumns(PersonRecord row,
+            UpdateDSL<UpdateModel> dsl) {
         return dsl.set(id).equalToWhenPresent(row::id)
                 .set(firstName).equalToWhenPresent(row::firstName)
                 .set(lastName).equalToWhenPresent(row::lastName)

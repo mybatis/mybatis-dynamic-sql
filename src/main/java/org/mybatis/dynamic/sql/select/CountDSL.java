@@ -32,7 +32,9 @@ import org.mybatis.dynamic.sql.dsl.AbstractCountDSL;
  * @param <R> the type of model built by this Builder. Typically, SelectModel.
  *
  * @author Jeff Butler
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.CountDSL} instead.
  */
+@Deprecated(forRemoval = true)
 public class CountDSL<R> extends AbstractCountDSL<R, CountDSL<R>> {
     private final Function<SelectModel, R> adapterFunction;
 

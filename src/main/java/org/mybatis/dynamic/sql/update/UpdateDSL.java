@@ -22,6 +22,10 @@ import org.jspecify.annotations.Nullable;
 import org.mybatis.dynamic.sql.SqlTable;
 import org.mybatis.dynamic.sql.dsl.AbstractUpdateDSL;
 
+/**
+ * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.UpdateDSL} instead.
+ */
+@Deprecated(forRemoval = true)
 public class UpdateDSL<R> extends AbstractUpdateDSL<R, UpdateDSL<R>> {
 
     private final Function<UpdateModel, R> adapterFunction;
