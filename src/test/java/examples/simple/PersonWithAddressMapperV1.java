@@ -36,7 +36,6 @@ import org.apache.ibatis.annotations.SelectProvider;
 import org.apache.ibatis.type.EnumOrdinalTypeHandler;
 import org.apache.ibatis.type.JdbcType;
 import org.mybatis.dynamic.sql.BasicColumn;
-import org.mybatis.dynamic.sql.SqlBuilder;
 import org.mybatis.dynamic.sql.select.CountDSL;
 import org.mybatis.dynamic.sql.select.CountDSLCompleter;
 import org.mybatis.dynamic.sql.select.QueryExpressionDSL;
@@ -52,7 +51,7 @@ import org.mybatis.dynamic.sql.util.mybatis3.MyBatis3Utils;
  * This is a mapper that shows coding a join
  */
 @Mapper
-public interface PersonWithAddressMapper extends CommonCountMapper {
+public interface PersonWithAddressMapperV1 extends CommonCountMapper {
 
     @SelectProvider(type=SqlProviderAdapter.class, method="select")
     @Results(id="PersonWithAddressResult", value= {

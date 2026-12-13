@@ -60,7 +60,7 @@ import org.mybatis.dynamic.sql.select.SelectDSLCompleter;
 import org.mybatis.dynamic.sql.select.render.SelectStatementProvider;
 import org.mybatis.dynamic.sql.update.render.UpdateStatementProvider;
 
-class PersonMapperTest {
+class PersonMapperV1Test {
 
     private static final String JDBC_URL = "jdbc:hsqldb:mem:aname";
     private static final String JDBC_DRIVER = "org.hsqldb.jdbcDriver";
@@ -83,8 +83,8 @@ class PersonMapperTest {
         UnpooledDataSource ds = new UnpooledDataSource(JDBC_DRIVER, JDBC_URL, "sa", "");
         Environment environment = new Environment("test", new JdbcTransactionFactory(), ds);
         Configuration config = new Configuration(environment);
-        config.addMapper(PersonMapper.class);
-        config.addMapper(PersonWithAddressMapper.class);
+        config.addMapper(PersonMapperV1.class);
+        config.addMapper(PersonWithAddressMapperV1.class);
         config.addMapper(AddressMapper.class);
         sqlSessionFactory = new SqlSessionFactoryBuilder().build(config);
     }
@@ -92,7 +92,7 @@ class PersonMapperTest {
     @Test
     void testSelect() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(id, isEqualTo(1))
@@ -105,7 +105,7 @@ class PersonMapperTest {
     @Test
     void testSelectEmployed() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(employed, isTrue())
@@ -119,7 +119,7 @@ class PersonMapperTest {
     @Test
     void testSelectUnemployed() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(employed, isFalse())
@@ -133,7 +133,7 @@ class PersonMapperTest {
     @Test
     void testSelectWithTypeConversion() throws NumberFormatException {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(id, isEqualTo("1").map(Integer::parseInt))
@@ -146,7 +146,7 @@ class PersonMapperTest {
     @Test
     void testSelectWithTypeConversionAndFilterAndNull() throws NumberFormatException {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(id, isEqualToWhenPresent((String) null).map(Integer::parseInt))
@@ -160,7 +160,7 @@ class PersonMapperTest {
     @Test
     void testGeneralSelect() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             SelectStatementProvider selectStatement = select(id.as("A_ID"), firstName, lastName, birthDate, employed,
                         occupation, addressId)
@@ -178,7 +178,7 @@ class PersonMapperTest {
     @Test
     void testSelectAll() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(SelectDSLCompleter.allRows());
 
@@ -191,7 +191,7 @@ class PersonMapperTest {
     @Test
     void testSelectAllOrdered() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper
                     .select(SelectDSLCompleter.allRowsOrderedBy(lastName.descending(), firstName.descending()));
@@ -205,7 +205,7 @@ class PersonMapperTest {
     @Test
     void testSelectDistinct() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.selectDistinct(c ->
                     c.where(id, isGreaterThan(1))
@@ -218,7 +218,7 @@ class PersonMapperTest {
     @Test
     void testSelectWithTypeHandler() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(employed, isEqualTo(false))
@@ -233,7 +233,7 @@ class PersonMapperTest {
     @Test
     void testSelectByPrimaryKeyWithMissingRecord() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             Optional<PersonRecord> row = mapper.selectByPrimaryKey(300);
             assertThat(row).isNotPresent();
@@ -243,7 +243,7 @@ class PersonMapperTest {
     @Test
     void testFirstNameIn() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(firstName, isIn("Fred", "Barney")));
@@ -265,7 +265,7 @@ class PersonMapperTest {
         Collection<SortSpecification> orderByColumns = List.of(firstName);
 
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c -> c
                     .where(firstName, isIn("Fred", "Barney"))
@@ -287,7 +287,7 @@ class PersonMapperTest {
     @Test
     void testDelete() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             int rows = mapper.delete(c ->
                     c.where(occupation, isNull()));
             assertThat(rows).isEqualTo(2);
@@ -298,7 +298,7 @@ class PersonMapperTest {
     @Test
     void testGeneralDelete() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             DeleteStatementProvider deleteStatement = deleteFrom(person)
                     .where(occupation, isNull())
@@ -313,7 +313,7 @@ class PersonMapperTest {
     @Test
     void testDeleteAll() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             int rows = mapper.delete(DeleteDSLCompleter.allRows());
 
             assertThat(rows).isEqualTo(6);
@@ -323,7 +323,7 @@ class PersonMapperTest {
     @Test
     void testDeleteByPrimaryKey() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             int rows = mapper.deleteByPrimaryKey(2);
 
             assertThat(rows).isEqualTo(1);
@@ -333,7 +333,7 @@ class PersonMapperTest {
     @Test
     void testInsert() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             int rows = mapper.insert(row);
@@ -344,7 +344,7 @@ class PersonMapperTest {
     @Test
     void testRawInsert() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             InsertStatementProvider<PersonRecord> insertStatement = insert(row).into(person)
@@ -365,7 +365,7 @@ class PersonMapperTest {
     @Test
     void testGeneralInsert() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             int rows = mapper.generalInsert(c ->
                 c.set(id).toValue(100)
                 .set(firstName).toValue("Joe")
@@ -383,7 +383,7 @@ class PersonMapperTest {
     @Test
     void testInsertMultiple() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> records = List.of(
                     new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1),
@@ -398,7 +398,7 @@ class PersonMapperTest {
     @Test
     void testInsertSelective() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), false, null, 1);
 
             int rows = mapper.insertSelective(row);
@@ -409,7 +409,7 @@ class PersonMapperTest {
     @Test
     void testUpdateByPrimaryKeyNullKeyShouldThrowException() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(null, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             assertThatExceptionOfType(NonRenderingWhereClauseException.class).isThrownBy(() -> mapper.updateByPrimaryKey(row));
@@ -419,7 +419,7 @@ class PersonMapperTest {
     @Test
     void testUpdateByPrimaryKey() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             int rows = mapper.insert(row);
@@ -438,7 +438,7 @@ class PersonMapperTest {
     @Test
     void testUpdateByPrimaryKeySelective() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             int rows = mapper.insert(row);
@@ -459,7 +459,7 @@ class PersonMapperTest {
     @Test
     void testUpdate() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             int rows = mapper.insert(row);
@@ -468,7 +468,7 @@ class PersonMapperTest {
             PersonRecord updateRow = row.withOccupation("Programmer");
 
             rows = mapper.update(c ->
-                PersonMapper.updateAllColumns(updateRow, c)
+                PersonMapperV1.updateAllColumns(updateRow, c)
                 .where(id, isEqualTo(100))
                 .and(firstName, isEqualTo("Joe")));
 
@@ -483,7 +483,7 @@ class PersonMapperTest {
     @Test
     void testUpdateOneField() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             int rows = mapper.insert(row);
@@ -504,7 +504,7 @@ class PersonMapperTest {
     @Test
     void testUpdateAll() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             int rows = mapper.insert(row);
@@ -512,7 +512,7 @@ class PersonMapperTest {
 
             PersonRecord updateRecord = new PersonRecord(null, null, null, null, null, "Programmer", null);
             rows = mapper.update(c ->
-                PersonMapper.updateSelectiveColumns(updateRecord, c));
+                PersonMapperV1.updateSelectiveColumns(updateRecord, c));
 
             assertThat(rows).isEqualTo(7);
 
@@ -525,7 +525,7 @@ class PersonMapperTest {
     @Test
     void testUpdateSelective() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             PersonRecord row = new PersonRecord(100, "Joe", new LastName("Jones"), new Date(), true, "Developer", 1);
 
             int rows = mapper.insert(row);
@@ -533,7 +533,7 @@ class PersonMapperTest {
 
             PersonRecord updateRecord = new PersonRecord(null, null, null, null, null, "Programmer", null);
             rows = mapper.update(c ->
-                PersonMapper.updateSelectiveColumns(updateRecord, c)
+                PersonMapperV1.updateSelectiveColumns(updateRecord, c)
                 .where(id, isEqualTo(100)));
 
             assertThat(rows).isEqualTo(1);
@@ -547,7 +547,7 @@ class PersonMapperTest {
     @Test
     void testCount() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             long rows = mapper.count(c ->
                     c.where(occupation, isNull()));
 
@@ -558,7 +558,7 @@ class PersonMapperTest {
     @Test
     void testCountAll() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             long rows = mapper.count(CountDSLCompleter.allRows());
 
             assertThat(rows).isEqualTo(6L);
@@ -568,7 +568,7 @@ class PersonMapperTest {
     @Test
     void testCountLastName() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             long rows = mapper.count(lastName, CountDSLCompleter.allRows());
 
             assertThat(rows).isEqualTo(6L);
@@ -578,7 +578,7 @@ class PersonMapperTest {
     @Test
     void testCountDistinctLastName() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
             long rows = mapper.countDistinct(lastName, CountDSLCompleter.allRows());
 
             assertThat(rows).isEqualTo(2L);
@@ -588,7 +588,7 @@ class PersonMapperTest {
     @Test
     void testTypeHandledLike() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(lastName, isLike(new LastName("Fl%")))
@@ -602,7 +602,7 @@ class PersonMapperTest {
     @Test
     void testTypeHandledNotLike() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             List<PersonRecord> rows = mapper.select(c ->
                     c.where(lastName, isNotLike(new LastName("Fl%")))
@@ -616,7 +616,7 @@ class PersonMapperTest {
     @Test
     void testJoinAllRows() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
             List<PersonWithAddress> records = mapper.select(
                     SelectDSLCompleter.allRowsOrderedBy(id)
             );
@@ -641,7 +641,7 @@ class PersonMapperTest {
     @Test
     void testJoinOneRow() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
             List<PersonWithAddress> records = mapper.select(c -> c.where(id, isEqualTo(1)));
 
             assertThat(records).hasSize(1);
@@ -660,7 +660,7 @@ class PersonMapperTest {
     @Test
     void testJoinPrimaryKey() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
             Optional<PersonWithAddress> row = mapper.selectByPrimaryKey(1);
 
             assertThat(row).hasValueSatisfying(r -> {
@@ -680,7 +680,7 @@ class PersonMapperTest {
     @Test
     void testJoinPrimaryKeyInvalidRecord() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
             Optional<PersonWithAddress> row = mapper.selectByPrimaryKey(55);
 
             assertThat(row).isEmpty();
@@ -690,7 +690,7 @@ class PersonMapperTest {
     @Test
     void testJoinCount() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
             long count = mapper.count(c -> c.where(person.id, isEqualTo(55)));
 
             assertThat(count).isZero();
@@ -700,7 +700,7 @@ class PersonMapperTest {
     @Test
     void testJoinCountWithSubcriteria() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
             long count = mapper.count(c -> c.where(person.id, isEqualTo(55), or(person.id, isEqualTo(1))));
 
             assertThat(count).isEqualTo(1);
@@ -710,7 +710,7 @@ class PersonMapperTest {
     @Test
     void testJoinCountWithSubcriteriaInSingleStatement() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
 
             SelectStatementProvider selectStatement = countFrom(person)
                     .join(address).on(person.id, isEqualTo(address.id))
@@ -734,7 +734,7 @@ class PersonMapperTest {
     @Test
     void testJoinCountInSingleStatement() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonWithAddressMapper mapper = session.getMapper(PersonWithAddressMapper.class);
+            PersonWithAddressMapperV1 mapper = session.getMapper(PersonWithAddressMapperV1.class);
 
             SelectStatementProvider selectStatement = countFrom(person, "p")
                     .join(address, "a").on(person.id, isEqualTo(address.id))
@@ -803,7 +803,7 @@ class PersonMapperTest {
     @Test
     void testMultiSelectWithUnion() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             SelectStatementProvider selectStatement = multiSelect(
                     select(id.as("A_ID"), firstName, lastName, birthDate, employed, occupation, addressId)
@@ -849,7 +849,7 @@ class PersonMapperTest {
     @Test
     void testMultiSelectWithUnionAll() {
         try (SqlSession session = sqlSessionFactory.openSession()) {
-            PersonMapper mapper = session.getMapper(PersonMapper.class);
+            PersonMapperV1 mapper = session.getMapper(PersonMapperV1.class);
 
             SelectStatementProvider selectStatement = multiSelect(
                     select(id.as("A_ID"), firstName, lastName, birthDate, employed, occupation, addressId)
