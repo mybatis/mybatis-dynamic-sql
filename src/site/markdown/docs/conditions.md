@@ -132,17 +132,17 @@ For example, you could code a search like this:
         ...
         SelectStatementProvider selectStatement = select(id, animalName, bodyWeight, brainWeight)
                 .from(animalData)
-                .where(animalName, isEqualTo(animalName_).filter(Objects::nonNull))
-                .and(bodyWeight, isEqualTo(bodyWeight_).filter(Objects::nonNull))
-                .and(brainWeight, isEqualTo(brainWeight_).filter(Objects::nonNull))
+                .where(animalName, isEqualToWhenPresent(animalName_))
+                .and(bodyWeight, isEqualToWhenPresent(bodyWeight_))
+                .and(brainWeight, isEqualToWhenPresent(brainWeight_))
                 .build()
                 .render(RenderingStrategies.MYBATIS3);
         ...
     }
 ```
 
-In this example, the three conditions will only be rendered if the values passed to them are not null.
-If all three values are null, then no where clause will be generated.
+Each condition renders only when its value is non-null. If all three values are null, none of the conditions
+in the where clause will render. By default, `render()` throws a `NonRenderingWhereClauseException` in this case.
 
 Each of the conditions accepts a lambda expression that can be used to determine if the condition should render or not.
 The lambdas will all be of standard JDK types (either `java.util.function.BooleanSupplier`,
