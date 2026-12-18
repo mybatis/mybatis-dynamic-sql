@@ -21,7 +21,7 @@
   <parent>
     <groupId>org.mybatis</groupId>
     <artifactId>mybatis-parent</artifactId>
-    <version>53</version>
+    <version>54</version>
   </parent>
 
   <groupId>org.mybatis.dynamic-sql</groupId>
@@ -173,17 +173,11 @@
       <artifactId>spring-batch-test</artifactId>
       <version>${spring.batch.version}</version>
       <scope>test</scope>
-      <exclusions>
-        <exclusion>
-          <groupId>junit</groupId>
-          <artifactId>junit</artifactId>
-        </exclusion>
-      </exclusions>
     </dependency>
     <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
-      <version>1.6.8</version>
+      <version>1.6.10</version>
       <scope>test</scope>
     </dependency>
     <dependency>
@@ -377,5 +371,4 @@
       </plugin>
     </plugins>
   </build>
-
 </project>
