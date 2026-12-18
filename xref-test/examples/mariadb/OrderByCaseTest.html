@@ -51,7 +51,7 @@
 <a class="jxr_linenumber" name="L43" href="#L43">43</a>  <strong class="jxr_keyword">import</strong> org.testcontainers.junit.jupiter.Testcontainers;
 <a class="jxr_linenumber" name="L44" href="#L44">44</a>  <strong class="jxr_keyword">import</strong> org.testcontainers.mariadb.MariaDBContainer;
 <a class="jxr_linenumber" name="L45" href="#L45">45</a>  
-<a class="jxr_linenumber" name="L46" href="#L46">46</a>  @Testcontainers
+<a class="jxr_linenumber" name="L46" href="#L46">46</a>  @Testcontainers(disabledWithoutDocker = <strong class="jxr_keyword">true</strong>)
 <a class="jxr_linenumber" name="L47" href="#L47">47</a>  <strong class="jxr_keyword">class</strong> <a name="OrderByCaseTest" href="../../examples/mariadb/OrderByCaseTest.html#OrderByCaseTest">OrderByCaseTest</a> {
 <a class="jxr_linenumber" name="L48" href="#L48">48</a>  
 <a class="jxr_linenumber" name="L49" href="#L49">49</a>      @Container

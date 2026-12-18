@@ -72,7 +72,7 @@
 <a class="jxr_linenumber" name="L64" href="#L64">64</a>      <strong class="jxr_keyword">private</strong> String toSingleRowOfValues(<strong class="jxr_keyword">int</strong> row) {
 <a class="jxr_linenumber" name="L65" href="#L65">65</a>          <strong class="jxr_keyword">return</strong> fieldsAndValues.stream()
 <a class="jxr_linenumber" name="L66" href="#L66">66</a>                  .map(FieldAndValueAndParameters::valuePhrase)
-<a class="jxr_linenumber" name="L67" href="#L67">67</a>                  .map(s -&gt; String.format(s, row))
+<a class="jxr_linenumber" name="L67" href="#L67">67</a>                  .map(s -&gt; s.formatted(row))
 <a class="jxr_linenumber" name="L68" href="#L68">68</a>                  .collect(Collectors.joining(<span class="jxr_string">", "</span>, <span class="jxr_string">"("</span>, <span class="jxr_string">")"</span>)); <em class="jxr_comment">//$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$</em>
 <a class="jxr_linenumber" name="L69" href="#L69">69</a>      }
 <a class="jxr_linenumber" name="L70" href="#L70">70</a>  

@@ -77,30 +77,32 @@
 <a class="jxr_linenumber" name="L69" href="#L69">69</a>  <em class="jxr_javadoccomment"> * &lt;/pre&gt;</em>
 <a class="jxr_linenumber" name="L70" href="#L70">70</a>  <em class="jxr_javadoccomment"> *</em>
 <a class="jxr_linenumber" name="L71" href="#L71">71</a>  <em class="jxr_javadoccomment"> * @author Jeff Butler</em>
-<a class="jxr_linenumber" name="L72" href="#L72">72</a>  <em class="jxr_javadoccomment"> */</em>
-<a class="jxr_linenumber" name="L73" href="#L73">73</a>  @FunctionalInterface
-<a class="jxr_linenumber" name="L74" href="#L74">74</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="SelectDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/select/SelectDSLCompleter.html#SelectDSLCompleter">SelectDSLCompleter</a> <strong class="jxr_keyword">extends</strong>
-<a class="jxr_linenumber" name="L75" href="#L75">75</a>          Function&lt;QueryExpressionDSL&lt;SelectModel&gt;, Buildable&lt;SelectModel&gt;&gt; {
-<a class="jxr_linenumber" name="L76" href="#L76">76</a>  
-<a class="jxr_linenumber" name="L77" href="#L77">77</a>      <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L78" href="#L78">78</a>  <em class="jxr_javadoccomment">     * Returns a completer that can be used to select every row in a table.</em>
-<a class="jxr_linenumber" name="L79" href="#L79">79</a>  <em class="jxr_javadoccomment">     *</em>
-<a class="jxr_linenumber" name="L80" href="#L80">80</a>  <em class="jxr_javadoccomment">     * @return the completer that will select every row in a table</em>
-<a class="jxr_linenumber" name="L81" href="#L81">81</a>  <em class="jxr_javadoccomment">     */</em>
-<a class="jxr_linenumber" name="L82" href="#L82">82</a>      <strong class="jxr_keyword">static</strong> <a name="SelectDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/select/SelectDSLCompleter.html#SelectDSLCompleter">SelectDSLCompleter</a> allRows() {
-<a class="jxr_linenumber" name="L83" href="#L83">83</a>          <strong class="jxr_keyword">return</strong> c -&gt; c;
-<a class="jxr_linenumber" name="L84" href="#L84">84</a>      }
-<a class="jxr_linenumber" name="L85" href="#L85">85</a>  
-<a class="jxr_linenumber" name="L86" href="#L86">86</a>      <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L87" href="#L87">87</a>  <em class="jxr_javadoccomment">     * Returns a completer that can be used to select every row in a table with specified order.</em>
-<a class="jxr_linenumber" name="L88" href="#L88">88</a>  <em class="jxr_javadoccomment">     *</em>
-<a class="jxr_linenumber" name="L89" href="#L89">89</a>  <em class="jxr_javadoccomment">     * @param columns list of sort specifications for an order by clause</em>
-<a class="jxr_linenumber" name="L90" href="#L90">90</a>  <em class="jxr_javadoccomment">     * @return the completer that will select every row in a table with specified order</em>
-<a class="jxr_linenumber" name="L91" href="#L91">91</a>  <em class="jxr_javadoccomment">     */</em>
-<a class="jxr_linenumber" name="L92" href="#L92">92</a>      <strong class="jxr_keyword">static</strong> <a name="SelectDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/select/SelectDSLCompleter.html#SelectDSLCompleter">SelectDSLCompleter</a> allRowsOrderedBy(SortSpecification... columns) {
-<a class="jxr_linenumber" name="L93" href="#L93">93</a>          <strong class="jxr_keyword">return</strong> c -&gt; c.orderBy(columns);
-<a class="jxr_linenumber" name="L94" href="#L94">94</a>      }
-<a class="jxr_linenumber" name="L95" href="#L95">95</a>  }
+<a class="jxr_linenumber" name="L72" href="#L72">72</a>  <em class="jxr_javadoccomment"> * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.SelectDSLCompleter} instead.</em>
+<a class="jxr_linenumber" name="L73" href="#L73">73</a>  <em class="jxr_javadoccomment"> */</em>
+<a class="jxr_linenumber" name="L74" href="#L74">74</a>  @FunctionalInterface
+<a class="jxr_linenumber" name="L75" href="#L75">75</a>  @Deprecated(forRemoval = <strong class="jxr_keyword">true</strong>)
+<a class="jxr_linenumber" name="L76" href="#L76">76</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="SelectDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/select/SelectDSLCompleter.html#SelectDSLCompleter">SelectDSLCompleter</a> <strong class="jxr_keyword">extends</strong>
+<a class="jxr_linenumber" name="L77" href="#L77">77</a>          Function&lt;QueryExpressionDSL&lt;SelectModel&gt;, Buildable&lt;SelectModel&gt;&gt; {
+<a class="jxr_linenumber" name="L78" href="#L78">78</a>  
+<a class="jxr_linenumber" name="L79" href="#L79">79</a>      <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L80" href="#L80">80</a>  <em class="jxr_javadoccomment">     * Returns a completer that can be used to select every row in a table.</em>
+<a class="jxr_linenumber" name="L81" href="#L81">81</a>  <em class="jxr_javadoccomment">     *</em>
+<a class="jxr_linenumber" name="L82" href="#L82">82</a>  <em class="jxr_javadoccomment">     * @return the completer that will select every row in a table</em>
+<a class="jxr_linenumber" name="L83" href="#L83">83</a>  <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L84" href="#L84">84</a>      <strong class="jxr_keyword">static</strong> <a name="SelectDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/select/SelectDSLCompleter.html#SelectDSLCompleter">SelectDSLCompleter</a> allRows() {
+<a class="jxr_linenumber" name="L85" href="#L85">85</a>          <strong class="jxr_keyword">return</strong> c -&gt; c;
+<a class="jxr_linenumber" name="L86" href="#L86">86</a>      }
+<a class="jxr_linenumber" name="L87" href="#L87">87</a>  
+<a class="jxr_linenumber" name="L88" href="#L88">88</a>      <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L89" href="#L89">89</a>  <em class="jxr_javadoccomment">     * Returns a completer that can be used to select every row in a table with specified order.</em>
+<a class="jxr_linenumber" name="L90" href="#L90">90</a>  <em class="jxr_javadoccomment">     *</em>
+<a class="jxr_linenumber" name="L91" href="#L91">91</a>  <em class="jxr_javadoccomment">     * @param columns list of sort specifications for an order by clause</em>
+<a class="jxr_linenumber" name="L92" href="#L92">92</a>  <em class="jxr_javadoccomment">     * @return the completer that will select every row in a table with specified order</em>
+<a class="jxr_linenumber" name="L93" href="#L93">93</a>  <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L94" href="#L94">94</a>      <strong class="jxr_keyword">static</strong> <a name="SelectDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/select/SelectDSLCompleter.html#SelectDSLCompleter">SelectDSLCompleter</a> allRowsOrderedBy(SortSpecification... columns) {
+<a class="jxr_linenumber" name="L95" href="#L95">95</a>          <strong class="jxr_keyword">return</strong> c -&gt; c.orderBy(columns);
+<a class="jxr_linenumber" name="L96" href="#L96">96</a>      }
+<a class="jxr_linenumber" name="L97" href="#L97">97</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2016–2026 <a href="https://www.mybatis.org/">MyBatis.org</a></div>

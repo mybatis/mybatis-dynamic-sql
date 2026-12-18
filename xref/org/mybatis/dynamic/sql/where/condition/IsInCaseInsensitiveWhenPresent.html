@@ -25,7 +25,7 @@
 <a class="jxr_linenumber" name="L17" href="#L17">17</a>  
 <a class="jxr_linenumber" name="L18" href="#L18">18</a>  <strong class="jxr_keyword">import</strong> java.util.Arrays;
 <a class="jxr_linenumber" name="L19" href="#L19">19</a>  <strong class="jxr_keyword">import</strong> java.util.Collection;
-<a class="jxr_linenumber" name="L20" href="#L20">20</a>  <strong class="jxr_keyword">import</strong> java.util.Collections;
+<a class="jxr_linenumber" name="L20" href="#L20">20</a>  <strong class="jxr_keyword">import</strong> java.util.List;
 <a class="jxr_linenumber" name="L21" href="#L21">21</a>  <strong class="jxr_keyword">import</strong> java.util.function.Function;
 <a class="jxr_linenumber" name="L22" href="#L22">22</a>  <strong class="jxr_keyword">import</strong> java.util.function.Predicate;
 <a class="jxr_linenumber" name="L23" href="#L23">23</a>  
@@ -38,7 +38,7 @@
 <a class="jxr_linenumber" name="L30" href="#L30">30</a>          <strong class="jxr_keyword">implements</strong> CaseInsensitiveRenderableCondition&lt;T&gt;, AbstractListValueCondition.Filterable&lt;T&gt;,
 <a class="jxr_linenumber" name="L31" href="#L31">31</a>          AbstractListValueCondition.Mappable&lt;T&gt; {
 <a class="jxr_linenumber" name="L32" href="#L32">32</a>      <strong class="jxr_keyword">private</strong> <strong class="jxr_keyword">static</strong> <strong class="jxr_keyword">final</strong> IsInCaseInsensitiveWhenPresent&lt;?&gt; EMPTY =
-<a class="jxr_linenumber" name="L33" href="#L33">33</a>              <strong class="jxr_keyword">new</strong> IsInCaseInsensitiveWhenPresent&lt;&gt;(Collections.emptyList());
+<a class="jxr_linenumber" name="L33" href="#L33">33</a>              <strong class="jxr_keyword">new</strong> IsInCaseInsensitiveWhenPresent&lt;&gt;(List.of());
 <a class="jxr_linenumber" name="L34" href="#L34">34</a>  
 <a class="jxr_linenumber" name="L35" href="#L35">35</a>      <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">static</strong> &lt;T&gt; IsInCaseInsensitiveWhenPresent&lt;T&gt; empty() {
 <a class="jxr_linenumber" name="L36" href="#L36">36</a>          @SuppressWarnings(<span class="jxr_string">"unchecked"</span>)

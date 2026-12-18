@@ -69,20 +69,22 @@
 <a class="jxr_linenumber" name="L61" href="#L61">61</a>  <em class="jxr_javadoccomment"> * &lt;/pre&gt;</em>
 <a class="jxr_linenumber" name="L62" href="#L62">62</a>  
 <a class="jxr_linenumber" name="L63" href="#L63">63</a>  <em class="jxr_javadoccomment"> * @author Jeff Butler</em>
-<a class="jxr_linenumber" name="L64" href="#L64">64</a>  <em class="jxr_javadoccomment"> */</em>
-<a class="jxr_linenumber" name="L65" href="#L65">65</a>  @FunctionalInterface
-<a class="jxr_linenumber" name="L66" href="#L66">66</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="DeleteDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/delete/DeleteDSLCompleter.html#DeleteDSLCompleter">DeleteDSLCompleter</a> <strong class="jxr_keyword">extends</strong>
-<a class="jxr_linenumber" name="L67" href="#L67">67</a>          Function&lt;DeleteDSL&lt;DeleteModel&gt;, Buildable&lt;DeleteModel&gt;&gt; {
-<a class="jxr_linenumber" name="L68" href="#L68">68</a>  
-<a class="jxr_linenumber" name="L69" href="#L69">69</a>      <em class="jxr_javadoccomment">/**</em>
-<a class="jxr_linenumber" name="L70" href="#L70">70</a>  <em class="jxr_javadoccomment">     * Returns a completer that can be used to delete every row in a table.</em>
-<a class="jxr_linenumber" name="L71" href="#L71">71</a>  <em class="jxr_javadoccomment">     *</em>
-<a class="jxr_linenumber" name="L72" href="#L72">72</a>  <em class="jxr_javadoccomment">     * @return the completer that will delete every row in a table</em>
-<a class="jxr_linenumber" name="L73" href="#L73">73</a>  <em class="jxr_javadoccomment">     */</em>
-<a class="jxr_linenumber" name="L74" href="#L74">74</a>      <strong class="jxr_keyword">static</strong> <a name="DeleteDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/delete/DeleteDSLCompleter.html#DeleteDSLCompleter">DeleteDSLCompleter</a> allRows() {
-<a class="jxr_linenumber" name="L75" href="#L75">75</a>          <strong class="jxr_keyword">return</strong> c -&gt; c;
-<a class="jxr_linenumber" name="L76" href="#L76">76</a>      }
-<a class="jxr_linenumber" name="L77" href="#L77">77</a>  }
+<a class="jxr_linenumber" name="L64" href="#L64">64</a>  <em class="jxr_javadoccomment"> * @deprecated Use {@link org.mybatis.dynamic.sql.dsl.DeleteDSLCompleter} instead.</em>
+<a class="jxr_linenumber" name="L65" href="#L65">65</a>  <em class="jxr_javadoccomment"> */</em>
+<a class="jxr_linenumber" name="L66" href="#L66">66</a>  @Deprecated(forRemoval = <strong class="jxr_keyword">true</strong>)
+<a class="jxr_linenumber" name="L67" href="#L67">67</a>  @FunctionalInterface
+<a class="jxr_linenumber" name="L68" href="#L68">68</a>  <strong class="jxr_keyword">public</strong> <strong class="jxr_keyword">interface</strong> <a name="DeleteDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/delete/DeleteDSLCompleter.html#DeleteDSLCompleter">DeleteDSLCompleter</a> <strong class="jxr_keyword">extends</strong>
+<a class="jxr_linenumber" name="L69" href="#L69">69</a>          Function&lt;DeleteDSL&lt;DeleteModel&gt;, Buildable&lt;DeleteModel&gt;&gt; {
+<a class="jxr_linenumber" name="L70" href="#L70">70</a>  
+<a class="jxr_linenumber" name="L71" href="#L71">71</a>      <em class="jxr_javadoccomment">/**</em>
+<a class="jxr_linenumber" name="L72" href="#L72">72</a>  <em class="jxr_javadoccomment">     * Returns a completer that can be used to delete every row in a table.</em>
+<a class="jxr_linenumber" name="L73" href="#L73">73</a>  <em class="jxr_javadoccomment">     *</em>
+<a class="jxr_linenumber" name="L74" href="#L74">74</a>  <em class="jxr_javadoccomment">     * @return the completer that will delete every row in a table</em>
+<a class="jxr_linenumber" name="L75" href="#L75">75</a>  <em class="jxr_javadoccomment">     */</em>
+<a class="jxr_linenumber" name="L76" href="#L76">76</a>      <strong class="jxr_keyword">static</strong> <a name="DeleteDSLCompleter" href="../../../../../org/mybatis/dynamic/sql/delete/DeleteDSLCompleter.html#DeleteDSLCompleter">DeleteDSLCompleter</a> allRows() {
+<a class="jxr_linenumber" name="L77" href="#L77">77</a>          <strong class="jxr_keyword">return</strong> c -&gt; c;
+<a class="jxr_linenumber" name="L78" href="#L78">78</a>      }
+<a class="jxr_linenumber" name="L79" href="#L79">79</a>  }
 </pre>
 <hr/>
 <div id="footer">© 2016–2026 <a href="https://www.mybatis.org/">MyBatis.org</a></div>
