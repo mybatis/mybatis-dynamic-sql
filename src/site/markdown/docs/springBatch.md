@@ -154,7 +154,7 @@ capabilities of the library to be used. To migrate, follow these steps:
 
 1. Replace `SpringBatchUtility.selectForPaging(...)` with `SqlBuilder.select(...)`
 2. Add `limit()`, `fetchFirst()`, and `offset()` method calls as appropriate for your query and database
-3. Replace `render()` with `render(RenderingStrategies.SPRING_BATCH_PAGING_ITEM_READER_RENDERING_STRATEGY)`
+3. Replace `render()` with `render(SpringBatchUtility.SPRING_BATCH_PAGING_ITEM_READER_RENDERING_STRATEGY)`
 
 
 ## Complete Examples
