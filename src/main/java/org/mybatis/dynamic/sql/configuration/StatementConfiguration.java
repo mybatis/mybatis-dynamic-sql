@@ -42,7 +42,7 @@ import org.mybatis.dynamic.sql.exception.NonRenderingWhereClauseException;
  */
 public class StatementConfiguration {
     private boolean isNonRenderingWhereClauseAllowed =
-            GlobalContext.getConfiguration().isIsNonRenderingWhereClauseAllowed();
+            GlobalContext.getConfiguration().isNonRenderingWhereClauseAllowed();
 
     public boolean isNonRenderingWhereClauseAllowed() {
         return isNonRenderingWhereClauseAllowed;

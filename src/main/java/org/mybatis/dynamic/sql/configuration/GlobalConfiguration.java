@@ -67,7 +67,23 @@ public class GlobalConfiguration {
         isNonRenderingWhereClauseAllowed = Boolean.parseBoolean(value);
     }
 
+    /**
+     * Is a non-rendering where clause allowed?
+     *
+     * @return whether non-rendering where clauses are allowed
+     * @deprecated since 2.1.0, use {@link #isNonRenderingWhereClauseAllowed()} instead
+     */
+    @Deprecated(since = "2.1.0", forRemoval = true)
     public boolean isIsNonRenderingWhereClauseAllowed() {
+        return isNonRenderingWhereClauseAllowed();
+    }
+
+    /**
+     * Is a non-rendering where clause allowed?
+     *
+     * @return whether non-rendering where clauses are allowed
+     */
+    public boolean isNonRenderingWhereClauseAllowed() {
         return isNonRenderingWhereClauseAllowed;
     }
 }
