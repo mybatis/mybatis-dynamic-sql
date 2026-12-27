@@ -34,12 +34,7 @@ public class GuaranteedTableAliasCalculator extends ExplicitTableAliasCalculator
 
     @Override
     public Optional<String> aliasForColumn(SqlTable table) {
-        Optional<String> alias = super.aliasForColumn(table);
-        if (alias.isPresent()) {
-            return alias;
-        } else {
-            return Optional.of(table.tableName());
-        }
+        return super.aliasForColumn(table).or(() -> Optional.of(table.tableName()));
     }
 
     public static TableAliasCalculator of(Map<SqlTable, String> aliases) {
