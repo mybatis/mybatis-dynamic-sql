@@ -58,4 +58,10 @@ public class Validator {
             throw new InvalidSqlException(Messages.getString(messageNumber));
         }
     }
+
+    public static void assertNonNull(@Nullable Object object, String messageNumber) {
+        if (object == null) {
+            throw new InvalidSqlException(Messages.getString(messageNumber));
+        }
+    }
 }
