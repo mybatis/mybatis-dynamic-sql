@@ -70,7 +70,7 @@ public abstract class AbstractQueryingDSL {
     }
 
     protected TableExpression table() {
-        Validator.assertTrue(table != null, ERROR_27);
+        Validator.assertNonNull(table, ERROR_27);
         return table;
     }
 

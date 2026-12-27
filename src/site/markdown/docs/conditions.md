@@ -142,7 +142,8 @@ For example, you could code a search like this:
 ```
 
 In this example, the three conditions will only be rendered if the values passed to them are not null.
-If all three values are null, then no where clause will be generated.
+If all three values are null, then no where clause would be generated. In the default configuration, this will
+cause a `NonRenderingWhereClauseException` to be thrown.
 
 Each of the conditions accepts a lambda expression that can be used to determine if the condition should render or not.
 The lambdas will all be of standard JDK types (either `java.util.function.BooleanSupplier`,

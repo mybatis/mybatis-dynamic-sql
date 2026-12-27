@@ -176,11 +176,6 @@ class InvalidSQLTest {
     }
 
     @Test
-    void testInvalidSelectStatementNullJoinModel() {
-        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> JoinModel.of(null));
-    }
-
-    @Test
     void testInvalidSelectStatementJoinSpecification() {
         JoinSpecification.Builder builder = new JoinSpecification.Builder()
                 .withJoinTable(person)

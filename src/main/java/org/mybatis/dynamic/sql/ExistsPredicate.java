@@ -20,21 +20,9 @@ import java.util.Objects;
 import org.mybatis.dynamic.sql.select.SelectModel;
 import org.mybatis.dynamic.sql.util.Buildable;
 
-public class ExistsPredicate {
-    private final Buildable<SelectModel> selectModelBuilder;
-    private final String operator;
-
+public record ExistsPredicate(Buildable<SelectModel> selectModelBuilder, String operator) {
     private ExistsPredicate(String operator, Buildable<SelectModel> selectModelBuilder) {
-        this.selectModelBuilder = Objects.requireNonNull(selectModelBuilder);
-        this.operator = Objects.requireNonNull(operator);
-    }
-
-    public String operator() {
-        return operator;
-    }
-
-    public Buildable<SelectModel> selectModelBuilder() {
-        return selectModelBuilder;
+        this(Objects.requireNonNull(selectModelBuilder), Objects.requireNonNull(operator));
     }
 
     public static ExistsPredicate exists(Buildable<SelectModel> selectModelBuilder) {
