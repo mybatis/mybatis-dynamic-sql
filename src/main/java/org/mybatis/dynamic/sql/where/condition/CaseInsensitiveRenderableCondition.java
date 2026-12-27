@@ -17,10 +17,25 @@ package org.mybatis.dynamic.sql.where.condition;
 
 import org.mybatis.dynamic.sql.BindableColumn;
 import org.mybatis.dynamic.sql.RenderableCondition;
+import org.mybatis.dynamic.sql.configuration.GlobalContext;
 import org.mybatis.dynamic.sql.render.RenderingContext;
 import org.mybatis.dynamic.sql.util.FragmentAndParameters;
+import org.mybatis.dynamic.sql.util.StringUtilities;
 
 public interface CaseInsensitiveRenderableCondition<T> extends RenderableCondition<T> {
+
+    static <T> T prepareValue(T value) {
+        return GlobalContext.getConfiguration().isDatabaseUpperCaseEnabled()
+                ? value : StringUtilities.upperCaseIfPossible(value);
+    }
+
+    @Override
+    default String renderPlaceholder(String placeholder, T value) {
+        if (value instanceof String && GlobalContext.getConfiguration().isDatabaseUpperCaseEnabled()) {
+            return "upper(" + placeholder + ")"; //$NON-NLS-1$ //$NON-NLS-2$
+        }
+        return placeholder;
+    }
 
     @Override
     default FragmentAndParameters renderLeftColumn(RenderingContext renderingContext,

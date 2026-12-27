@@ -23,7 +23,6 @@ import java.util.function.Predicate;
 
 import org.mybatis.dynamic.sql.AbstractListValueCondition;
 import org.mybatis.dynamic.sql.render.RenderingContext;
-import org.mybatis.dynamic.sql.util.StringUtilities;
 import org.mybatis.dynamic.sql.util.Validator;
 
 public class IsInCaseInsensitive<T> extends AbstractListValueCondition<T>
@@ -38,7 +37,7 @@ public class IsInCaseInsensitive<T> extends AbstractListValueCondition<T>
     }
 
     protected IsInCaseInsensitive(Collection<T> values) {
-        super(values.stream().map(StringUtilities::upperCaseIfPossible).toList());
+        super(values.stream().map(CaseInsensitiveRenderableCondition::prepareValue).toList());
     }
 
     @Override

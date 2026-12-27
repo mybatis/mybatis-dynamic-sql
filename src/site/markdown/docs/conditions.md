@@ -36,6 +36,18 @@ Simple conditions are the most common - they render the basic SQL operators.
 | Null                        | where(foo, isNull())                     | `where foo is null`                                                                                                                                                                       |
 
 
+### Case-Insensitive Conditions
+
+By default, the database uppercases the column and Java uppercases String parameters using the JVM's default locale.
+These rules can differ. For example, Java with a Turkish locale converts `item` to `İTEM`, while a database may
+convert the same text to `ITEM`. In this case even an exact match will be missed.
+
+To let the database uppercase both sides, set `useDatabaseUpperCase=true` in
+[`mybatis-dynamic-sql.properties`](configuration.md). For example, `where(code, isLikeCaseInsensitive("item"))`
+will render as `where upper(code) like upper(?)` with `item` bound to the parameter. This applies to case-insensitive
+`LIKE`, `NOT LIKE`, `IN` and `NOT IN` conditions, including their `WhenPresent` variants. With this option enabled,
+`filter` and `map` receive the values without automatic uppercasing. Non-String parameters are unchanged.
+
 ## Subqueries
 
 Many conditions can be rendered with subqueries.

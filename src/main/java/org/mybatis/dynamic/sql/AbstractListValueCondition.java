@@ -86,7 +86,7 @@ public abstract class AbstractListValueCondition<T> implements RenderableConditi
     private FragmentAndParameters toFragmentAndParameters(T value, RenderingContext renderingContext,
                                                           BindableColumn<T> leftColumn) {
         RenderedParameterInfo parameterInfo = renderingContext.calculateParameterInfo(leftColumn);
-        return FragmentAndParameters.withFragment(parameterInfo.renderedPlaceHolder())
+        return FragmentAndParameters.withFragment(renderPlaceholder(parameterInfo.renderedPlaceHolder(), value))
                 .withParameter(parameterInfo.parameterMapKey(), leftColumn.convertParameterType(value))
                 .build();
     }

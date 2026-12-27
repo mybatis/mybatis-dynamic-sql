@@ -20,7 +20,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 
 import org.mybatis.dynamic.sql.AbstractSingleValueCondition;
-import org.mybatis.dynamic.sql.util.StringUtilities;
 
 public class IsNotLikeCaseInsensitive<T> extends AbstractSingleValueCondition<T>
         implements CaseInsensitiveRenderableCondition<T>, AbstractSingleValueCondition.Filterable<T>,
@@ -44,7 +43,7 @@ public class IsNotLikeCaseInsensitive<T> extends AbstractSingleValueCondition<T>
     }
 
     protected IsNotLikeCaseInsensitive(T value) {
-        super(StringUtilities.upperCaseIfPossible(value));
+        super(CaseInsensitiveRenderableCondition.prepareValue(value));
     }
 
     @Override
