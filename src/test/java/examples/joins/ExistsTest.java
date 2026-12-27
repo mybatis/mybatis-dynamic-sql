@@ -128,6 +128,74 @@ class ExistsTest {
                     .build()
                     .render(RenderingStrategies.MYBATIS3);
 
+            String expected = """
+                    select im.item_id \
+                    from ItemMaster im \
+                    where exists \
+                    (select ol.item_id \
+                    from OrderLine ol join OrderMaster on ol.order_id = OrderMaster.order_id \
+                    where ol.item_id = im.item_id) \
+                    order by item_id""";
+            assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
+
+            assertThat(mapper.selectManyIntegers(selectStatement)).containsExactly(22, 33, 44);
+        }
+    }
+
+    @Test
+    void testExistsWithJoinUsingExplicitAlias() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            SelectStatementProvider selectStatement = select(itemMaster.itemId)
+                    .from(itemMaster)
+                    .where(exists(select(orderLine.itemId)
+                            .from(orderLine, "ol")
+                            .join(orderMaster).on(orderLine.orderId, isEqualTo(orderMaster.orderId))
+                            .where(orderLine.itemId, isEqualTo(itemMaster.itemId))))
+                    .orderBy(itemMaster.itemId)
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select item_id \
+                    from ItemMaster \
+                    where exists \
+                    (select ol.item_id \
+                    from OrderLine ol join OrderMaster on ol.order_id = OrderMaster.order_id \
+                    where ol.item_id = ItemMaster.item_id) \
+                    order by item_id""";
+            assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
+
+            assertThat(mapper.selectManyIntegers(selectStatement)).containsExactly(22, 33, 44);
+        }
+    }
+
+    @Test
+    void testExistsWithJoinUsingAliasedTable() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            ItemMasterDynamicSQLSupport.ItemMaster aliasedItemMaster = itemMaster.withAlias("im2");
+
+            SelectStatementProvider selectStatement = select(aliasedItemMaster.itemId)
+                    .from(aliasedItemMaster)
+                    .where(exists(select(orderLine.itemId)
+                            .from(orderLine, "ol")
+                            .join(orderMaster).on(orderLine.orderId, isEqualTo(orderMaster.orderId))
+                            .where(orderLine.itemId, isEqualTo(aliasedItemMaster.itemId))))
+                    .orderBy(aliasedItemMaster.itemId)
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            String expected = """
+                    select im2.item_id \
+                    from ItemMaster im2 \
+                    where exists \
+                    (select ol.item_id \
+                    from OrderLine ol join OrderMaster on ol.order_id = OrderMaster.order_id \
+                    where ol.item_id = im2.item_id) \
+                    order by item_id""";
+            assertThat(selectStatement.getSelectStatement()).isEqualTo(expected);
+
             assertThat(mapper.selectManyIntegers(selectStatement)).containsExactly(22, 33, 44);
         }
     }
