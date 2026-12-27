@@ -33,20 +33,12 @@ public class TableAliasCalculatorWithParent implements TableAliasCalculator {
     @Override
     public Optional<String> aliasForColumn(SqlTable table) {
         // Resolve explicit aliases before a join falls back to the table name.
-        Optional<String> answer = aliasForTable(table);
-        if (answer.isPresent()) {
-            return answer;
-        }
-        return child.aliasForColumn(table).or(() -> parent.aliasForColumn(table));
+        return aliasForTable(table).or(() -> child.aliasForColumn(table).or(() -> parent.aliasForColumn(table)));
     }
 
     @Override
     public Optional<String> aliasForTable(SqlTable table) {
-        Optional<String> answer = child.aliasForTable(table);
-        if (answer.isPresent()) {
-            return answer;
-        }
-        return parent.aliasForTable(table);
+        return child.aliasForTable(table).or(() -> parent.aliasForTable(table));
     }
 
     public static class Builder {
