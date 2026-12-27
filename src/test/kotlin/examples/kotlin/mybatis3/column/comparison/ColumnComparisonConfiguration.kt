@@ -26,9 +26,9 @@ import javax.sql.DataSource
 
 @Configuration
 @MapperScan("examples.kotlin.mybatis3.column.comparison")
-open class ColumnComparisonConfiguration {
+class ColumnComparisonConfiguration {
     @Bean
-    open fun dataSource(): DataSource =
+    fun dataSource(): DataSource =
         EmbeddedDatabaseBuilder().run {
             setType(EmbeddedDatabaseType.HSQL)
             generateUniqueName(true)
@@ -37,7 +37,7 @@ open class ColumnComparisonConfiguration {
         }
 
     @Bean
-    open fun sqlSessionFactory(dataSource: DataSource): SqlSessionFactory =
+    fun sqlSessionFactory(dataSource: DataSource): SqlSessionFactory =
         SqlSessionFactoryBean().run {
             setDataSource(dataSource)
             `object`!!

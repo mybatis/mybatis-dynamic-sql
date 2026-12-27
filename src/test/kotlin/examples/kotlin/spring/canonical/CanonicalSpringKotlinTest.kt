@@ -1651,22 +1651,18 @@ class CanonicalSpringKotlinTest {
 
     @Test
     fun testComplexSearch() {
-        data class SearchParameters(
-            val id: Int?,
-            val firstName: String?,
-            val lastName: String?
-        )
-
-        val search1 = SearchParameters(id = null, firstName = "f", lastName = null)
+        val id1 = null
+        val firstName1 = "f"
+        val lastName1 = null
 
         val selectStatement = select(
             id, firstName, lastName, birthDate, employed, occupation, addressId
         ) {
             from(person)
             where {
-                id isEqualToWhenPresent search1.id
+                id isEqualToWhenPresent id1
                 and {
-                    upper(firstName) (isLikeWhenPresent(search1.firstName)
+                    upper(firstName) (isLikeWhenPresent(firstName1)
                         .map(String::trim)
                         .filter(String::isNotEmpty)
                         .map(String::uppercase)
@@ -1674,7 +1670,7 @@ class CanonicalSpringKotlinTest {
                     )
                 }
                 and {
-                    upper(lastName) (isLikeWhenPresent(search1.lastName)
+                    upper(lastName) (isLikeWhenPresent(lastName1)
                         .map(String::trim)
                         .filter(String::isNotEmpty)
                         .map(String::uppercase)

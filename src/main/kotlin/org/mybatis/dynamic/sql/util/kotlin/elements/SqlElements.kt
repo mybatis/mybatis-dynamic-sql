@@ -391,7 +391,7 @@ class BetweenBuilder<T : Any>(private val value1: T) {
 
 class BetweenWhenPresentBuilder<T : Any>(private val value1: T?) {
     fun and(value2: T?): IsBetweenWhenPresent<T> {
-        return SqlBuilder.isBetweenWhenPresent<T>(value1).and(value2)
+        return SqlBuilder.isBetweenWhenPresent(value1).and(value2)
     }
 }
 
@@ -401,6 +401,6 @@ class NotBetweenBuilder<T : Any>(private val value1: T) {
 
 class NotBetweenWhenPresentBuilder<T : Any>(private val value1: T?) {
     fun and(value2: T?): IsNotBetweenWhenPresent<T> {
-        return SqlBuilder.isNotBetweenWhenPresent<T>(value1).and(value2)
+        return SqlBuilder.isNotBetweenWhenPresent(value1).and(value2)
     }
 }
