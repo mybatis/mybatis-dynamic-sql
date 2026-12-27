@@ -17,6 +17,7 @@ package examples.joins;
 
 import static examples.joins.ItemMasterDynamicSQLSupport.itemMaster;
 import static examples.joins.OrderLineDynamicSQLSupport.orderLine;
+import static examples.joins.OrderMasterDynamicSQLSupport.orderMaster;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mybatis.dynamic.sql.SqlBuilder.*;
 
@@ -110,6 +111,24 @@ class ExistsTest {
             row = rows.get(2);
             assertThat(row).containsEntry("ITEM_ID", 44);
             assertThat(row).containsEntry("DESCRIPTION", "Outfield Glove");
+        }
+    }
+
+    @Test
+    void testExistsWithJoin() {
+        try (SqlSession session = sqlSessionFactory.openSession()) {
+            CommonSelectMapper mapper = session.getMapper(CommonSelectMapper.class);
+            SelectStatementProvider selectStatement = select(itemMaster.itemId)
+                    .from(itemMaster, "im")
+                    .where(exists(select(orderLine.itemId)
+                            .from(orderLine, "ol")
+                            .join(orderMaster).on(orderLine.orderId, isEqualTo(orderMaster.orderId))
+                            .where(orderLine.itemId, isEqualTo(itemMaster.itemId))))
+                    .orderBy(itemMaster.itemId)
+                    .build()
+                    .render(RenderingStrategies.MYBATIS3);
+
+            assertThat(mapper.selectManyIntegers(selectStatement)).containsExactly(22, 33, 44);
         }
     }
 
