@@ -21,6 +21,16 @@ import org.mybatis.dynamic.sql.SqlTable;
 
 public interface TableAliasCalculator {
 
+    /**
+     * Calculates the alias for a column.
+     *
+     * <p>If the table has an alias, that alias is returned. In the case of joins, it is always required to have an
+     * alias. So separating the methods allows us to build a calculator that will always return an alias for a column,
+     * but not necessarily return the alias for a table.
+     *
+     * @param table the table
+     * @return the alias, if any
+     */
     Optional<String> aliasForColumn(SqlTable table);
 
     Optional<String> aliasForTable(SqlTable table);
