@@ -64,7 +64,7 @@ public class SelectDSL implements
     private @Nullable String waitClause;
 
     private static class CurrentQueryValues extends AbstractQueryingDSL {
-        QueryExpressionModel.Builder builder = new QueryExpressionModel.Builder();
+        final QueryExpressionModel.Builder builder = new QueryExpressionModel.Builder();
         @Nullable QueryExpressionWhereBuilder whereBuilder;
         @Nullable QueryExpressionHavingBuilder havingBuilder;
 
