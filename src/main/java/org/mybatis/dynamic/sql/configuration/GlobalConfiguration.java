@@ -40,9 +40,12 @@ public class GlobalConfiguration {
 
     private void initializeProperties() {
         String configFileName = getConfigurationFileName();
-        InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(configFileName);
-        if (inputStream != null) {
-            loadProperties(inputStream, configFileName);
+        try (InputStream inputStream = this.getClass().getClassLoader().getResourceAsStream(configFileName)) {
+            if (inputStream != null) {
+                loadProperties(inputStream, configFileName);
+            }
+        } catch (IOException e) {
+            throw new DynamicSqlException(Messages.getString("ERROR.3", configFileName), e); //$NON-NLS-1$
         }
     }
 
