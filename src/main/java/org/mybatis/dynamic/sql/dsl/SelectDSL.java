@@ -100,6 +100,20 @@ public class SelectDSL implements
         return new SelectDSL(selectList, true);
     }
 
+    /**
+     * Adds an optimizer hint to this SELECT expression. Supply the hint text without
+     * the surrounding comment delimiters. The text is rendered directly into SQL
+     * and must come from a trusted source.
+     *
+     * @param hint the optimizer hint, for example {@code PARALLEL(4)}
+     * @return this builder
+     * @throws IllegalArgumentException if the hint is blank or contains a comment delimiter
+     */
+    public SelectDSL withHint(String hint) {
+        currentQueryValues.builder.withHint(hint);
+        return this;
+    }
+
     public SelectDSL from(Buildable<SelectModel> select) {
         currentQueryValues.setTable(select);
         return this;

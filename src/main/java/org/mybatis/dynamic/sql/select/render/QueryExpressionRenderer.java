@@ -118,6 +118,7 @@ public class QueryExpressionRenderer {
 
         String start = queryExpression.connector().map(StringUtilities::spaceAfter).orElse("") //$NON-NLS-1$
                 + "select " //$NON-NLS-1$
+                + queryExpression.hint().map(hint -> "/*+ " + hint + " */ ").orElse("") //$NON-NLS-1$ //$NON-NLS-2$ //$NON-NLS-3$
                 + (queryExpression.isDistinct() ? "distinct " : "") //$NON-NLS-1$ //$NON-NLS-2$
                 + columnList.fragment()
                 + " from "; //$NON-NLS-1$

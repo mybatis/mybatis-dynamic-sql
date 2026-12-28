@@ -35,6 +35,7 @@ import org.mybatis.dynamic.sql.where.WhereModel;
 public class QueryExpressionModel {
     private final @Nullable String connector;
     private final boolean isDistinct;
+    private final @Nullable String hint;
     private final List<BasicColumn> selectList;
     private final TableExpression table;
     private final @Nullable JoinModel joinModel;
@@ -46,6 +47,7 @@ public class QueryExpressionModel {
     private QueryExpressionModel(Builder builder) {
         connector = builder.connector;
         isDistinct = builder.isDistinct;
+        hint = builder.hint;
         selectList = Objects.requireNonNull(builder.selectList);
         table = Objects.requireNonNull(builder.table);
         joinModel = builder.joinModel;
@@ -62,6 +64,10 @@ public class QueryExpressionModel {
 
     public boolean isDistinct() {
         return isDistinct;
+    }
+
+    public Optional<String> hint() {
+        return Optional.ofNullable(hint);
     }
 
     public Stream<BasicColumn> columns() {
@@ -99,6 +105,7 @@ public class QueryExpressionModel {
     public static class Builder {
         private @Nullable String connector;
         private boolean isDistinct;
+        private @Nullable String hint;
         private final List<BasicColumn> selectList = new ArrayList<>();
         private @Nullable TableExpression table;
         private final Map<SqlTable, String> tableAliases = new HashMap<>();
@@ -119,6 +126,15 @@ public class QueryExpressionModel {
 
         public Builder isDistinct(boolean isDistinct) {
             this.isDistinct = isDistinct;
+            return this;
+        }
+
+        public Builder withHint(String hint) {
+            Objects.requireNonNull(hint, "hint must not be null");
+            if (hint.isBlank() || hint.contains("/*") || hint.contains("*/")) {
+                throw new IllegalArgumentException("hint must be non-blank and must not contain comment delimiters");
+            }
+            this.hint = hint.strip();
             return this;
         }
 

@@ -38,6 +38,23 @@ List<AnimalData> animals = mapper.selectMany(selectStatement);
 
 The WHERE and ORDER BY clauses are optional.
 
+## Optimizer Hints
+
+For databases that support SELECT optimizer hints, use `withHint` on the SELECT expression.
+Pass the hint text without the `/*+` and `*/` delimiters.
+
+```java
+SelectStatementProvider selectStatement = select(id, animalName)
+        .withHint("PARALLEL(4)")
+        .from(animalData)
+        .build()
+        .render(RenderingStrategies.MYBATIS3);
+```
+
+This renders `select /*+ PARALLEL(4) */ ...`. Each expression in a union or subquery
+can have its own hint. Hint text is inserted directly into the SQL, so use trusted
+values only. The database determines which hints it supports.
+
 ## Joins
 The library supports the generation of join statements.  For example:
 
