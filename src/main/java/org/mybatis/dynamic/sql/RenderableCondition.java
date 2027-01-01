@@ -54,6 +54,18 @@ public interface RenderableCondition<T> {
     }
 
     /**
+     * Customize the formatted parameter marker for a single value or a member of a list.
+     * The parameter is still bound using the original map key.
+     *
+     * @param placeholder the parameter marker from the rendering strategy
+     * @param value the condition value before parameter conversion
+     * @return the SQL expression for this parameter
+     */
+    default String renderPlaceholder(String placeholder, T value) {
+        return placeholder;
+    }
+
+    /**
      * Subclasses can override this to inform the renderer if the condition should not be included
      * in the rendered SQL.  Typically, conditions will not render if they are empty.
      *

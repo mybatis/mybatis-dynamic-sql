@@ -59,10 +59,12 @@ public abstract class AbstractSingleValueCondition<T> implements RenderableCondi
     @Override
     public FragmentAndParameters renderCondition(RenderingContext renderingContext, BindableColumn<T> leftColumn) {
         RenderedParameterInfo parameterInfo = renderingContext.calculateParameterInfo(leftColumn);
-        String finalFragment = operator() + spaceBefore(parameterInfo.renderedPlaceHolder());
+        T parameter = value();
+        String placeholder = renderPlaceholder(parameterInfo.renderedPlaceHolder(), parameter);
+        String finalFragment = operator() + spaceBefore(placeholder);
 
         return FragmentAndParameters.withFragment(finalFragment)
-                .withParameter(parameterInfo.parameterMapKey(), leftColumn.convertParameterType(value()))
+                .withParameter(parameterInfo.parameterMapKey(), leftColumn.convertParameterType(parameter))
                 .build();
     }
 

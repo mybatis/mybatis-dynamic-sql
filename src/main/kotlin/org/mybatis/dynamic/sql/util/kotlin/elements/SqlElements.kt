@@ -68,6 +68,8 @@ import org.mybatis.dynamic.sql.where.condition.IsGreaterThanWithSubselect
 import org.mybatis.dynamic.sql.where.condition.IsIn
 import org.mybatis.dynamic.sql.where.condition.IsInCaseInsensitive
 import org.mybatis.dynamic.sql.where.condition.IsInCaseInsensitiveWhenPresent
+import org.mybatis.dynamic.sql.where.condition.IsInWithDatabaseUpper
+import org.mybatis.dynamic.sql.where.condition.IsInWithDatabaseUpperWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsInWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsInWithSubselect
 import org.mybatis.dynamic.sql.where.condition.IsLessThan
@@ -81,6 +83,8 @@ import org.mybatis.dynamic.sql.where.condition.IsLessThanWithSubselect
 import org.mybatis.dynamic.sql.where.condition.IsLike
 import org.mybatis.dynamic.sql.where.condition.IsLikeCaseInsensitive
 import org.mybatis.dynamic.sql.where.condition.IsLikeCaseInsensitiveWhenPresent
+import org.mybatis.dynamic.sql.where.condition.IsLikeWithDatabaseUpper
+import org.mybatis.dynamic.sql.where.condition.IsLikeWithDatabaseUpperWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsLikeWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsNotBetween
 import org.mybatis.dynamic.sql.where.condition.IsNotBetweenWhenPresent
@@ -91,11 +95,15 @@ import org.mybatis.dynamic.sql.where.condition.IsNotEqualToWithSubselect
 import org.mybatis.dynamic.sql.where.condition.IsNotIn
 import org.mybatis.dynamic.sql.where.condition.IsNotInCaseInsensitive
 import org.mybatis.dynamic.sql.where.condition.IsNotInCaseInsensitiveWhenPresent
+import org.mybatis.dynamic.sql.where.condition.IsNotInWithDatabaseUpper
+import org.mybatis.dynamic.sql.where.condition.IsNotInWithDatabaseUpperWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsNotInWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsNotInWithSubselect
 import org.mybatis.dynamic.sql.where.condition.IsNotLike
 import org.mybatis.dynamic.sql.where.condition.IsNotLikeCaseInsensitive
 import org.mybatis.dynamic.sql.where.condition.IsNotLikeCaseInsensitiveWhenPresent
+import org.mybatis.dynamic.sql.where.condition.IsNotLikeWithDatabaseUpper
+import org.mybatis.dynamic.sql.where.condition.IsNotLikeWithDatabaseUpperWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsNotLikeWhenPresent
 import org.mybatis.dynamic.sql.where.condition.IsNotNull
 import org.mybatis.dynamic.sql.where.condition.IsNull
@@ -362,6 +370,40 @@ fun isNotInCaseInsensitiveWhenPresent(vararg values: String?): IsNotInCaseInsens
 
 fun isNotInCaseInsensitiveWhenPresent(values: Collection<String?>?): IsNotInCaseInsensitiveWhenPresent<String> =
     SqlBuilder.isNotInCaseInsensitiveWhenPresent(values)
+
+fun isLikeWithDatabaseUpper(value: String): IsLikeWithDatabaseUpper<String> = SqlBuilder.isLikeWithDatabaseUpper(value)
+
+fun isLikeWithDatabaseUpperWhenPresent(value: String?): IsLikeWithDatabaseUpperWhenPresent<String> =
+    SqlBuilder.isLikeWithDatabaseUpperWhenPresent(value)
+
+fun isNotLikeWithDatabaseUpper(value: String): IsNotLikeWithDatabaseUpper<String> =
+    SqlBuilder.isNotLikeWithDatabaseUpper(value)
+
+fun isNotLikeWithDatabaseUpperWhenPresent(value: String?): IsNotLikeWithDatabaseUpperWhenPresent<String> =
+    SqlBuilder.isNotLikeWithDatabaseUpperWhenPresent(value)
+
+fun isInWithDatabaseUpper(vararg values: String): IsInWithDatabaseUpper<String> = isInWithDatabaseUpper(values.asList())
+
+fun isInWithDatabaseUpper(values: Collection<String>): IsInWithDatabaseUpper<String> =
+    SqlBuilder.isInWithDatabaseUpper(values)
+
+fun isInWithDatabaseUpperWhenPresent(vararg values: String?): IsInWithDatabaseUpperWhenPresent<String> =
+    isInWithDatabaseUpperWhenPresent(values.asList())
+
+fun isInWithDatabaseUpperWhenPresent(values: Collection<String?>?): IsInWithDatabaseUpperWhenPresent<String> =
+    SqlBuilder.isInWithDatabaseUpperWhenPresent(values)
+
+fun isNotInWithDatabaseUpper(vararg values: String): IsNotInWithDatabaseUpper<String> =
+    isNotInWithDatabaseUpper(values.asList())
+
+fun isNotInWithDatabaseUpper(values: Collection<String>): IsNotInWithDatabaseUpper<String> =
+    SqlBuilder.isNotInWithDatabaseUpper(values)
+
+fun isNotInWithDatabaseUpperWhenPresent(vararg values: String?): IsNotInWithDatabaseUpperWhenPresent<String> =
+    isNotInWithDatabaseUpperWhenPresent(values.asList())
+
+fun isNotInWithDatabaseUpperWhenPresent(values: Collection<String?>?): IsNotInWithDatabaseUpperWhenPresent<String> =
+    SqlBuilder.isNotInWithDatabaseUpperWhenPresent(values)
 
 // order by support
 /**

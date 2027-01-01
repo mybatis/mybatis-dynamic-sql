@@ -36,6 +36,24 @@ Simple conditions are the most common - they render the basic SQL operators.
 | Null                        | where(foo, isNull())                     | `where foo is null`                                                                                                                                                                       |
 
 
+### Case-Insensitive Conditions
+
+The database applies `upper` to the column in both examples below. Choose a condition based on where you
+want to uppercase the parameter:
+
+| Condition | Rendered SQL | Bound value |
+| --- | --- | --- |
+| `where(code, isLikeCaseInsensitive("item"))` | `where upper(code) like ?` | Java's `"item".toUpperCase()` |
+| `where(code, isLikeWithDatabaseUpper("item"))` | `where upper(code) like upper(?)` | `item` |
+
+The JVM and the database can use different casing rules. For example, Java with a Turkish locale converts
+`item` to `İTEM`, while a database may convert it to `ITEM`. In this case, even an identical value may not match.
+Use `isLikeWithDatabaseUpper`, `isNotLikeWithDatabaseUpper`, `isInWithDatabaseUpper` or `isNotInWithDatabaseUpper`
+to apply the database's rules to both sides. For `IN` and `NOT IN`, each parameter has its own `upper(?)`.
+
+These conditions also have `WhenPresent` variants. Their `filter` and `map` callbacks receive the original case.
+Only String parameters are wrapped in `upper`.
+
 ## Subqueries
 
 Many conditions can be rendered with subqueries.

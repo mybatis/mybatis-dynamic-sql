@@ -75,6 +75,8 @@ import org.mybatis.dynamic.sql.where.condition.IsGreaterThanWithSubselect;
 import org.mybatis.dynamic.sql.where.condition.IsIn;
 import org.mybatis.dynamic.sql.where.condition.IsInCaseInsensitive;
 import org.mybatis.dynamic.sql.where.condition.IsInCaseInsensitiveWhenPresent;
+import org.mybatis.dynamic.sql.where.condition.IsInWithDatabaseUpper;
+import org.mybatis.dynamic.sql.where.condition.IsInWithDatabaseUpperWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsInWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsInWithSubselect;
 import org.mybatis.dynamic.sql.where.condition.IsLessThan;
@@ -88,6 +90,8 @@ import org.mybatis.dynamic.sql.where.condition.IsLessThanWithSubselect;
 import org.mybatis.dynamic.sql.where.condition.IsLike;
 import org.mybatis.dynamic.sql.where.condition.IsLikeCaseInsensitive;
 import org.mybatis.dynamic.sql.where.condition.IsLikeCaseInsensitiveWhenPresent;
+import org.mybatis.dynamic.sql.where.condition.IsLikeWithDatabaseUpper;
+import org.mybatis.dynamic.sql.where.condition.IsLikeWithDatabaseUpperWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsLikeWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsNotBetween;
 import org.mybatis.dynamic.sql.where.condition.IsNotBetweenWhenPresent;
@@ -98,11 +102,15 @@ import org.mybatis.dynamic.sql.where.condition.IsNotEqualToWithSubselect;
 import org.mybatis.dynamic.sql.where.condition.IsNotIn;
 import org.mybatis.dynamic.sql.where.condition.IsNotInCaseInsensitive;
 import org.mybatis.dynamic.sql.where.condition.IsNotInCaseInsensitiveWhenPresent;
+import org.mybatis.dynamic.sql.where.condition.IsNotInWithDatabaseUpper;
+import org.mybatis.dynamic.sql.where.condition.IsNotInWithDatabaseUpperWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsNotInWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsNotInWithSubselect;
 import org.mybatis.dynamic.sql.where.condition.IsNotLike;
 import org.mybatis.dynamic.sql.where.condition.IsNotLikeCaseInsensitive;
 import org.mybatis.dynamic.sql.where.condition.IsNotLikeCaseInsensitiveWhenPresent;
+import org.mybatis.dynamic.sql.where.condition.IsNotLikeWithDatabaseUpper;
+import org.mybatis.dynamic.sql.where.condition.IsNotLikeWithDatabaseUpperWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsNotLikeWhenPresent;
 import org.mybatis.dynamic.sql.where.condition.IsNotNull;
 import org.mybatis.dynamic.sql.where.condition.IsNull;
@@ -977,6 +985,74 @@ public interface SqlBuilder {
     static IsNotInCaseInsensitiveWhenPresent<String> isNotInCaseInsensitiveWhenPresent(
             @Nullable Collection<@Nullable String> values) {
         return IsNotInCaseInsensitiveWhenPresent.of(values);
+    }
+
+    static IsLikeWithDatabaseUpper<String> isLikeWithDatabaseUpper(String value) {
+        return IsLikeWithDatabaseUpper.of(value);
+    }
+
+    static IsLikeWithDatabaseUpper<String> isLikeWithDatabaseUpper(Supplier<String> valueSupplier) {
+        return isLikeWithDatabaseUpper(valueSupplier.get());
+    }
+
+    static IsLikeWithDatabaseUpperWhenPresent<String> isLikeWithDatabaseUpperWhenPresent(@Nullable String value) {
+        return IsLikeWithDatabaseUpperWhenPresent.of(value);
+    }
+
+    static IsLikeWithDatabaseUpperWhenPresent<String> isLikeWithDatabaseUpperWhenPresent(
+            Supplier<@Nullable String> valueSupplier) {
+        return isLikeWithDatabaseUpperWhenPresent(valueSupplier.get());
+    }
+
+    static IsNotLikeWithDatabaseUpper<String> isNotLikeWithDatabaseUpper(String value) {
+        return IsNotLikeWithDatabaseUpper.of(value);
+    }
+
+    static IsNotLikeWithDatabaseUpper<String> isNotLikeWithDatabaseUpper(Supplier<String> valueSupplier) {
+        return isNotLikeWithDatabaseUpper(valueSupplier.get());
+    }
+
+    static IsNotLikeWithDatabaseUpperWhenPresent<String> isNotLikeWithDatabaseUpperWhenPresent(@Nullable String value) {
+        return IsNotLikeWithDatabaseUpperWhenPresent.of(value);
+    }
+
+    static IsNotLikeWithDatabaseUpperWhenPresent<String> isNotLikeWithDatabaseUpperWhenPresent(
+            Supplier<@Nullable String> valueSupplier) {
+        return isNotLikeWithDatabaseUpperWhenPresent(valueSupplier.get());
+    }
+
+    static IsInWithDatabaseUpper<String> isInWithDatabaseUpper(String... values) {
+        return IsInWithDatabaseUpper.of(values);
+    }
+
+    static IsInWithDatabaseUpper<String> isInWithDatabaseUpper(Collection<String> values) {
+        return IsInWithDatabaseUpper.of(values);
+    }
+
+    static IsInWithDatabaseUpperWhenPresent<String> isInWithDatabaseUpperWhenPresent(@Nullable String... values) {
+        return IsInWithDatabaseUpperWhenPresent.of(values);
+    }
+
+    static IsInWithDatabaseUpperWhenPresent<String> isInWithDatabaseUpperWhenPresent(
+            @Nullable Collection<@Nullable String> values) {
+        return IsInWithDatabaseUpperWhenPresent.of(values);
+    }
+
+    static IsNotInWithDatabaseUpper<String> isNotInWithDatabaseUpper(String... values) {
+        return IsNotInWithDatabaseUpper.of(values);
+    }
+
+    static IsNotInWithDatabaseUpper<String> isNotInWithDatabaseUpper(Collection<String> values) {
+        return IsNotInWithDatabaseUpper.of(values);
+    }
+
+    static IsNotInWithDatabaseUpperWhenPresent<String> isNotInWithDatabaseUpperWhenPresent(@Nullable String... values) {
+        return IsNotInWithDatabaseUpperWhenPresent.of(values);
+    }
+
+    static IsNotInWithDatabaseUpperWhenPresent<String> isNotInWithDatabaseUpperWhenPresent(
+            @Nullable Collection<@Nullable String> values) {
+        return IsNotInWithDatabaseUpperWhenPresent.of(values);
     }
 
     // order by support
