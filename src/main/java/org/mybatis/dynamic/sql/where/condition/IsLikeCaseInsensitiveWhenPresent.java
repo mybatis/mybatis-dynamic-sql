@@ -21,6 +21,7 @@ import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 import org.mybatis.dynamic.sql.AbstractSingleValueCondition;
+import org.mybatis.dynamic.sql.util.StringUtilities;
 
 public class IsLikeCaseInsensitiveWhenPresent<T> extends AbstractSingleValueCondition<T>
         implements CaseInsensitiveRenderableCondition<T>, AbstractSingleValueCondition.Filterable<T>,
@@ -45,7 +46,7 @@ public class IsLikeCaseInsensitiveWhenPresent<T> extends AbstractSingleValueCond
     }
 
     protected IsLikeCaseInsensitiveWhenPresent(T value) {
-        super(CaseInsensitiveRenderableCondition.prepareValue(value));
+        super(StringUtilities.upperCaseIfPossible(value));
     }
 
     @Override

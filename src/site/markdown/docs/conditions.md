@@ -38,15 +38,21 @@ Simple conditions are the most common - they render the basic SQL operators.
 
 ### Case-Insensitive Conditions
 
-By default, the database uppercases the column and Java uppercases String parameters using the JVM's default locale.
-These rules can differ. For example, Java with a Turkish locale converts `item` to `İTEM`, while a database may
-convert the same text to `ITEM`. In this case even an exact match will be missed.
+The database applies `upper` to the column in both examples below. Choose a condition based on where you
+want to uppercase the parameter:
 
-To let the database uppercase both sides, set `useDatabaseUpperCase=true` in
-[`mybatis-dynamic-sql.properties`](configuration.md). For example, `where(code, isLikeCaseInsensitive("item"))`
-will render as `where upper(code) like upper(?)` with `item` bound to the parameter. This applies to case-insensitive
-`LIKE`, `NOT LIKE`, `IN` and `NOT IN` conditions, including their `WhenPresent` variants. With this option enabled,
-`filter` and `map` receive the values without automatic uppercasing. Non-String parameters are unchanged.
+| Condition | Rendered SQL | Bound value |
+| --- | --- | --- |
+| `where(code, isLikeCaseInsensitive("item"))` | `where upper(code) like ?` | Java's `"item".toUpperCase()` |
+| `where(code, isLikeWithDatabaseUpper("item"))` | `where upper(code) like upper(?)` | `item` |
+
+The JVM and the database can use different casing rules. For example, Java with a Turkish locale converts
+`item` to `İTEM`, while a database may convert it to `ITEM`. In this case, even an identical value may not match.
+Use `isLikeWithDatabaseUpper`, `isNotLikeWithDatabaseUpper`, `isInWithDatabaseUpper` or `isNotInWithDatabaseUpper`
+to apply the database's rules to both sides. For `IN` and `NOT IN`, each parameter has its own `upper(?)`.
+
+These conditions also have `WhenPresent` variants. Their `filter` and `map` callbacks receive the original case.
+Only String parameters are wrapped in `upper`.
 
 ## Subqueries
 

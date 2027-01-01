@@ -21,10 +21,6 @@ The configuration file is a standard Java properties file. The possible values a
 | Property                           | Default | Available in Version | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 |------------------------------------|---------|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | nonRenderingWhereClauseAllowed     | false   | 1.4.1+               | If a where clause is specified, but fails to render, then the library will throw a `NonRenderingWhereClauseException` by default. If you set this value to true, then no exception will be thrown. This could enable statements to be rendered without where clauses that affect all rows in a table.                                                                                                                                                          |
-| useDatabaseUpperCase              | false   | 2.1.0+               | Apply SQL `upper` to String parameters of [case-insensitive conditions](conditions.md#case-insensitive-conditions). |
-
-The `useDatabaseUpperCase` setting is global only. It determines how conditions store their values before they are
-added to a statement.
 
 ## Statement Configuration
 

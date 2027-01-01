@@ -27,11 +27,15 @@ public class GlobalConfiguration {
     public static final String CONFIGURATION_FILE_PROPERTY = "mybatis-dynamic-sql.configurationFile"; //$NON-NLS-1$
     private static final String DEFAULT_PROPERTY_FILE = "mybatis-dynamic-sql.properties"; //$NON-NLS-1$
     private boolean isNonRenderingWhereClauseAllowed = false;
-    private boolean useDatabaseUpperCase = false;
     private final Properties properties = new Properties();
 
     public GlobalConfiguration() {
+        initialize();
+    }
+
+    private void initialize() {
         initializeProperties();
+        initializeKnownProperties();
     }
 
     private void initializeProperties() {
@@ -50,7 +54,6 @@ public class GlobalConfiguration {
     void loadProperties(InputStream inputStream, String propertyFile) {
         try {
             properties.load(inputStream);
-            initializeKnownProperties();
         } catch (IOException e) {
             throw new DynamicSqlException(Messages.getString("ERROR.3", propertyFile), e); //$NON-NLS-1$
         }
@@ -59,14 +62,9 @@ public class GlobalConfiguration {
     private void initializeKnownProperties() {
         String value = properties.getProperty("nonRenderingWhereClauseAllowed", "false"); //$NON-NLS-1$ //$NON-NLS-2$
         isNonRenderingWhereClauseAllowed = Boolean.parseBoolean(value);
-        useDatabaseUpperCase = Boolean.parseBoolean(properties.getProperty("useDatabaseUpperCase")); //$NON-NLS-1$
     }
 
     public boolean isIsNonRenderingWhereClauseAllowed() {
         return isNonRenderingWhereClauseAllowed;
-    }
-
-    public boolean isDatabaseUpperCaseEnabled() {
-        return useDatabaseUpperCase;
     }
 }

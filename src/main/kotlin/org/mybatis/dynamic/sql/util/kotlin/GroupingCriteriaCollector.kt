@@ -453,6 +453,41 @@ open class GroupingCriteriaCollector : SubCriteriaCollector() {
     infix fun BindableColumn<String>.isNotInCaseInsensitiveWhenPresent(values: Collection<String?>?) =
         invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isNotInCaseInsensitiveWhenPresent(values))
 
+    infix fun BindableColumn<String>.isLikeWithDatabaseUpper(value: String) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isLikeWithDatabaseUpper(value))
+
+    infix fun BindableColumn<String>.isLikeWithDatabaseUpperWhenPresent(value: String?) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isLikeWithDatabaseUpperWhenPresent(value))
+
+    infix fun BindableColumn<String>.isNotLikeWithDatabaseUpper(value: String) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isNotLikeWithDatabaseUpper(value))
+
+    infix fun BindableColumn<String>.isNotLikeWithDatabaseUpperWhenPresent(value: String?) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isNotLikeWithDatabaseUpperWhenPresent(value))
+
+    fun BindableColumn<String>.isInWithDatabaseUpper(vararg values: String) = isInWithDatabaseUpper(values.asList())
+
+    infix fun BindableColumn<String>.isInWithDatabaseUpper(values: Collection<String>) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isInWithDatabaseUpper(values))
+
+    fun BindableColumn<String>.isInWithDatabaseUpperWhenPresent(vararg values: String?) =
+        isInWithDatabaseUpperWhenPresent(values.asList())
+
+    infix fun BindableColumn<String>.isInWithDatabaseUpperWhenPresent(values: Collection<String?>?) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isInWithDatabaseUpperWhenPresent(values))
+
+    fun BindableColumn<String>.isNotInWithDatabaseUpper(vararg values: String) =
+        isNotInWithDatabaseUpper(values.asList())
+
+    infix fun BindableColumn<String>.isNotInWithDatabaseUpper(values: Collection<String>) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isNotInWithDatabaseUpper(values))
+
+    fun BindableColumn<String>.isNotInWithDatabaseUpperWhenPresent(vararg values: String?) =
+        isNotInWithDatabaseUpperWhenPresent(values.asList())
+
+    infix fun BindableColumn<String>.isNotInWithDatabaseUpperWhenPresent(values: Collection<String?>?) =
+        invoke(org.mybatis.dynamic.sql.util.kotlin.elements.isNotInWithDatabaseUpperWhenPresent(values))
+
     companion object {
         fun having(receiver: GroupingCriteriaReceiver): GroupingCriteriaReceiver = receiver
 

@@ -13,46 +13,28 @@
  *    See the License for the specific language governing permissions and
  *    limitations under the License.
  */
-package org.mybatis.dynamic.sql.configuration;
+package org.mybatis.dynamic.sql.where.condition;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mybatis.dynamic.sql.SqlBuilder.*;
 
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.Locale;
 
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
 import org.mybatis.dynamic.sql.SqlColumn;
 import org.mybatis.dynamic.sql.SqlTable;
+import org.mybatis.dynamic.sql.exception.InvalidSqlException;
 import org.mybatis.dynamic.sql.render.RenderingStrategies;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
 
 @Isolated
 class DatabaseUpperCaseTest {
-    private static boolean previousSetting;
     private final SqlTable products = SqlTable.of("products");
     private final SqlColumn<String> code = products.column("code");
-
-    @BeforeAll
-    static void enableDatabaseUpperCase() {
-        previousSetting = GlobalContext.getConfiguration().isDatabaseUpperCaseEnabled();
-        setDatabaseUpperCase(true);
-    }
-
-    @AfterAll
-    static void restoreConfiguration() {
-        setDatabaseUpperCase(previousSetting);
-    }
-
-    private static void setDatabaseUpperCase(boolean enabled) {
-        byte[] properties = ("useDatabaseUpperCase=" + enabled).getBytes(StandardCharsets.ISO_8859_1);
-        GlobalContext.getConfiguration().loadProperties(new ByteArrayInputStream(properties), "test");
-    }
 
     @Test
     void identicalValuesMatchEvenWhenTheJvmUsesTurkishCasing() {
@@ -66,7 +48,7 @@ class DatabaseUpperCaseTest {
             jdbc.getJdbcTemplate().execute("insert into products values ('item')");
 
             var query = select(code).from(products)
-                    .where(code, isLikeCaseInsensitive("item"))
+                    .where(code, isLikeWithDatabaseUpper("item"))
                     .build().render(RenderingStrategies.SPRING_NAMED_PARAMETER);
 
             assertThat(jdbc.queryForList(query.getSelectStatement(), query.getParameters(), String.class))
@@ -80,10 +62,10 @@ class DatabaseUpperCaseTest {
     }
 
     @Test
-    void wrapOnlyCaseInsensitivePlaceholdersAfterFilteringAndMapping() {
+    void wrapOnlyWithDatabaseUpperPlaceholdersAfterFilteringAndMapping() {
         var query = select(code).from(products)
-                .where(code, isInCaseInsensitiveWhenPresent("item", null, "other"))
-                .and(code, isNotLikeCaseInsensitive("skip").filter("skip"::equals).map(s -> s + "%"))
+                .where(code, isInWithDatabaseUpperWhenPresent("item", null, "other"))
+                .and(code, isNotLikeWithDatabaseUpper("skip").filter("skip"::equals).map(s -> s + "%"))
                 .and(code, isEqualTo("item"))
                 .build().render(RenderingStrategies.MYBATIS3);
 
@@ -95,10 +77,52 @@ class DatabaseUpperCaseTest {
     }
 
     @Test
+    void chooseCasingPerCondition() {
+        var query = select(code).from(products)
+                .where(code, isLikeCaseInsensitive("abc"))
+                .and(code, isLikeWithDatabaseUpper(() -> "abc"))
+                .and(code, isNotInWithDatabaseUpper(List.of("xyz", "def")))
+                .build().render(RenderingStrategies.SPRING_NAMED_PARAMETER);
+
+        assertThat(query.getSelectStatement()).isEqualTo("select code from products"
+                + " where upper(code) like :p1 and upper(code) like upper(:p2)"
+                + " and upper(code) not in (upper(:p3),upper(:p4))");
+        assertThat(query.getParameters()).containsEntry("p1", "ABC").containsEntry("p2", "abc")
+                .containsEntry("p3", "xyz").containsEntry("p4", "def");
+    }
+
+    @Test
+    void omitAbsentValuesAndPreserveParameterNumbers() {
+        var query = select(code).from(products)
+                .where(code, isLikeWithDatabaseUpperWhenPresent(() -> null))
+                .and(code, isNotLikeWithDatabaseUpperWhenPresent("skip").map(s -> null))
+                .and(code, isInWithDatabaseUpperWhenPresent(List.of()))
+                .and(code, isNotInWithDatabaseUpperWhenPresent(null, "abc").filter(s -> false))
+                .and(code, isLikeWithDatabaseUpper("skip").filter(s -> false))
+                .and(code, isEqualTo("abc"))
+                .build().render(RenderingStrategies.SPRING_NAMED_PARAMETER);
+
+        assertThat(query.getSelectStatement()).isEqualTo("select code from products where code = :p1");
+        assertThat(query.getParameters()).containsOnlyKeys("p1").containsEntry("p1", "abc");
+    }
+
+    @Test
+    void rejectEmptyInLists() {
+        assertThatThrownBy(() -> select(code).from(products)
+                .where(code, isInWithDatabaseUpper())
+                .build().render(RenderingStrategies.MYBATIS3))
+                .isInstanceOf(InvalidSqlException.class);
+        assertThatThrownBy(() -> select(code).from(products)
+                .where(code, isNotInWithDatabaseUpper("abc").filter(s -> false))
+                .build().render(RenderingStrategies.MYBATIS3))
+                .isInstanceOf(InvalidSqlException.class);
+    }
+
+    @Test
     void leaveNonStringParametersAlone() {
         SqlColumn<Integer> id = products.column("id");
         var query = select(id).from(products)
-                .where(id, isInCaseInsensitive("42").map(Integer::valueOf))
+                .where(id, isInWithDatabaseUpper("42").map(Integer::valueOf))
                 .build().render(RenderingStrategies.SPRING_NAMED_PARAMETER);
 
         assertThat(query.getSelectStatement()).isEqualTo("select id from products where upper(id) in (:p1)");

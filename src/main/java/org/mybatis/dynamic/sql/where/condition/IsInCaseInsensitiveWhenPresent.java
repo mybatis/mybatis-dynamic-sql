@@ -23,6 +23,7 @@ import java.util.function.Predicate;
 
 import org.jspecify.annotations.Nullable;
 import org.mybatis.dynamic.sql.AbstractListValueCondition;
+import org.mybatis.dynamic.sql.util.StringUtilities;
 import org.mybatis.dynamic.sql.util.Utilities;
 
 public class IsInCaseInsensitiveWhenPresent<T> extends AbstractListValueCondition<T>
@@ -38,7 +39,7 @@ public class IsInCaseInsensitiveWhenPresent<T> extends AbstractListValueConditio
     }
 
     protected IsInCaseInsensitiveWhenPresent(Collection<T> values) {
-        super(Utilities.filterNulls(values).map(CaseInsensitiveRenderableCondition::prepareValue).toList());
+        super(Utilities.filterNulls(values).map(StringUtilities::upperCaseIfPossible).toList());
     }
 
     @Override

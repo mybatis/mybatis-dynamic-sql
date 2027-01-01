@@ -729,6 +729,25 @@ class InfixElementsTest {
     }
 
     @Test
+    fun testDatabaseUpperConditions() {
+        val statement = select(firstName) {
+            from(person)
+            where {
+                firstName isLikeWithDatabaseUpper "f%"
+                and { firstName.isInWithDatabaseUpperWhenPresent(null, "fred") }
+                and { firstName isNotLikeWithDatabaseUpperWhenPresent null }
+                and { firstName isNotInWithDatabaseUpper listOf("bob") }
+            }
+        }
+
+        assertThat(statement.selectStatement).isEqualTo(
+            "select first_name from Person where upper(first_name) like upper(:p1) " +
+                "and upper(first_name) in (upper(:p2)) and upper(first_name) not in (upper(:p3))"
+        )
+        assertThat(template.selectList(statement, String::class)).containsExactly("Fred")
+    }
+
+    @Test
     fun testIsLikeCaseInsensitive() {
         val selectStatement = select(firstName) {
             from(person)
